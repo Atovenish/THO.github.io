@@ -1,0 +1,3413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[ THO // TETHYS ARCHIVE ] - Sơ Đồ Phả Hệ & Thế Lực theory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --paper: #f4f1ea;
+      --paper-card: #fbfaf6;
+      --paper-tint: #ebe6db;
+      --grid-minor: rgba(27, 73, 120, 0.055);
+      --grid-major: rgba(27, 73, 120, 0.12);
+
+      --ink: #171a1f;
+      --ink-body: #2d343d;
+      --ink-muted: #5c6670;
+      --border: #c5bfb2;
+
+      /* 3 màu cốt lõi FBC + Indigo riêng cho Ngoài luồng */
+      --fbc-blue: #1b4978;
+      --fbc-blue-bg: #e7eef5;
+      --fbc-gold: #b48212;
+      --fbc-gold-bg: #f6efd9;
+      --fbc-red: #a8242b;
+      --fbc-red-bg: #f3e0e1;
+      --outsider: #323b68;
+      --outsider-bg: #e9eaf4;
+
+      --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px 20px 56px;
+    }
+
+    .report-shell {
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    /* ===== HEADER HỒ SƠ FBC ===== */
+    .report-header {
+      background: var(--paper-card);
+      border: 2px solid var(--ink);
+      border-top: 6px solid var(--ink);
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .header-left {
+      max-width: 900px;
+    }
+
+    .doc-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--fbc-blue);
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .doc-stamp {
+      color: var(--fbc-red);
+      border: 1.5px solid var(--fbc-red);
+      background: var(--fbc-red-bg);
+      padding: 1px 7px;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+    }
+
+    .report-header h1 {
+      font-family: var(--font-sans);
+      font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .report-sub {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      text-align: right;
+    }
+
+    .meta-row strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* ===== THANH LEGEND + ĐIỀU KHIỂN ===== */
+    .toolbar {
+      background: var(--paper-card);
+      border: 1.5px solid var(--ink);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sheet-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 6px 0;
+      margin-bottom: 6px;
+      scrollbar-width: thin;
+    }
+
+    .sheet-tab {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--ink);
+      background: var(--paper-card);
+      color: var(--ink);
+      padding: 7px 12px;
+      font: 600 0.7rem var(--font-mono);
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .sheet-tab.active {
+      background: var(--ink);
+      color: var(--paper-card);
+    }
+
+    .edit-bar {
+      display: none;
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 1.5px dashed var(--fbc-red);
+      background: var(--fbc-red-bg);
+      margin: 0 0 8px;
+    }
+
+    body.edit-mode .edit-bar { display: flex; }
+    .edit-bar-label {
+      color: var(--fbc-red);
+      font: 700 0.68rem var(--font-mono);
+      margin-right: auto;
+    }
+
+    .edit-banner {
+      display: none;
+      grid-column: 1 / -1;
+      padding: 8px 10px;
+      border: 1px solid var(--fbc-gold);
+      background: var(--fbc-gold-bg);
+      font-size: 0.78rem;
+    }
+    body.edit-mode .edit-banner:not(:empty) { display: block; }
+
+    .edit-form {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border: 1.5px dashed var(--fbc-blue);
+      background: var(--fbc-blue-bg);
+    }
+    .edit-form.open { display: block; }
+    .edit-form h3 {
+      margin-bottom: 10px;
+      font: 700 0.78rem var(--font-mono);
+    }
+    .edit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .edit-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font: 600 0.68rem var(--font-mono);
+      color: var(--ink-muted);
+    }
+    .edit-field.wide { grid-column: 1 / -1; }
+    .edit-field input, .edit-field textarea, .edit-field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--paper-card);
+      padding: 7px;
+      color: var(--ink);
+      font: 400 0.82rem var(--font-sans);
+    }
+    .edit-field textarea { min-height: 72px; resize: vertical; }
+    .edit-readonly {
+      margin: 8px 0;
+      color: var(--ink-muted);
+      font: 0.68rem var(--font-mono);
+    }
+    .edit-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .edit-fallback textarea {
+      width: 100%;
+      min-height: 180px;
+      margin-top: 10px;
+      font: 0.75rem var(--font-mono);
+    }
+
+    .legend-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-body);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .filter-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper-card);
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .legend-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      background: var(--paper-card);
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--ink);
+      color: var(--paper-card);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--fbc-blue);
+      border-color: var(--fbc-blue);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.primary:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      min-width: 48px;
+      text-align: center;
+      color: var(--ink);
+      padding: 0 2px;
+    }
+
+    /* ===== KHUNG SƠ ĐỒ TƯƠNG TÁC ===== */
+    .viewport-card {
+      position: relative;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+      border: 2px solid var(--ink);
+      overflow: hidden;
+      height: 76vh;
+      min-height: 520px;
+      max-height: 980px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      margin-bottom: 14px;
+    }
+
+    .viewport-card.panning {
+      cursor: grabbing;
+    }
+
+    .stage-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1480px;
+      height: 960px;
+      transform-origin: 0 0;
+    }
+
+    .stage-svg {
+      position: absolute;
+      inset: 0;
+      width: 1480px;
+      height: 960px;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .zones-layer,
+    .nodes-layer {
+      position: absolute;
+      inset: 0;
+      width: 1480px;
+      height: 960px;
+    }
+
+    .zones-layer {
+      pointer-events: none;
+    }
+
+    /* Phân vùng */
+    .zone-box {
+      position: absolute;
+      border: 1.5px solid var(--border);
+      background: rgba(251, 250, 246, 0.36);
+    }
+
+    .zone-box.zone-origin {
+      border-color: rgba(27, 73, 120, 0.45);
+      background: rgba(231, 238, 245, 0.25);
+    }
+
+    .zone-box.zone-reality {
+      border-color: rgba(27, 73, 120, 0.48);
+      background: rgba(231, 238, 245, 0.22);
+    }
+
+    .zone-box.zone-somnoire {
+      border-color: rgba(180, 130, 18, 0.55);
+      background: rgba(246, 239, 217, 0.24);
+    }
+
+    .zone-box.zone-civ {
+      border-color: rgba(180, 130, 18, 0.5);
+      background: rgba(246, 239, 217, 0.16);
+    }
+
+    .zone-box.zone-outsider {
+      border: 2px dashed var(--outsider);
+      background: rgba(50, 59, 104, 0.055);
+    }
+
+    .zone-tab {
+      position: absolute;
+      top: -11px;
+      left: 10px;
+      padding: 1px 7px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--paper);
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+
+    .zone-origin .zone-tab,
+    .zone-reality .zone-tab { color: var(--fbc-blue); }
+    .zone-somnoire .zone-tab,
+    .zone-civ .zone-tab { color: var(--fbc-gold); }
+    .zone-outsider .zone-tab { color: var(--outsider); background: var(--outsider-bg); }
+
+    .zone-sub-divider {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      border-top: 1px dashed rgba(180, 130, 18, 0.55);
+      pointer-events: none;
+    }
+
+    .zone-sub-label {
+      position: absolute;
+      top: -9px;
+      left: 8px;
+      background: var(--paper);
+      padding: 0 6px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .outsider-stamp {
+      position: absolute;
+      border: 1.5px dashed var(--outsider);
+      background: rgba(233, 234, 244, 0.65);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      color: var(--outsider);
+      font-family: var(--font-mono);
+      text-align: center;
+    }
+
+    .outsider-stamp .stamp-code {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      border-bottom: 1px solid rgba(50, 59, 104, 0.35);
+      padding-bottom: 5px;
+    }
+
+    .outsider-stamp .stamp-text {
+      font-size: 10.5px;
+      line-height: 1.55;
+      color: #2c3354;
+    }
+
+    /* Node thẻ FBC */
+    .lore-node {
+      position: absolute;
+      background: var(--paper-card);
+      border: 1.5px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+      --accent: var(--fbc-blue);
+      --accent-bg: var(--fbc-blue-bg);
+    }
+
+    .lore-node[data-faction="origin"]   { --accent: var(--fbc-blue); --accent-bg: var(--fbc-blue-bg); }
+    .lore-node[data-faction="reality"]  { --accent: var(--fbc-blue); --accent-bg: var(--fbc-blue-bg); }
+    .lore-node[data-faction="somnoire"] { --accent: var(--fbc-gold); --accent-bg: var(--fbc-gold-bg); }
+    .lore-node[data-faction="civ"]      { --accent: var(--fbc-gold); --accent-bg: var(--fbc-gold-bg); }
+    .lore-node[data-faction="threat"]   { --accent: var(--fbc-red);  --accent-bg: var(--fbc-red-bg); }
+    .lore-node[data-faction="outsider"] { --accent: var(--outsider); --accent-bg: var(--outsider-bg); }
+
+    .lore-node:hover {
+      box-shadow: 4px 4px 0 rgba(23, 26, 31, 0.22);
+      transform: translate(-1px, -1px);
+      z-index: 10;
+    }
+
+    .lore-node.selected {
+      border-width: 2px;
+      border-color: var(--accent);
+      box-shadow: 5px 5px 0 var(--accent);
+      z-index: 12;
+    }
+
+    .lore-node.dimmed {
+      opacity: 0.2;
+    }
+
+    .node-head {
+      height: 22px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .node-body {
+      padding: 7px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .node-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+    }
+
+    .lore-node.compact .node-title {
+      font-size: 10.2px;
+    }
+
+    .node-role {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    .node-desc {
+      font-size: 9.7px;
+      color: var(--ink-body);
+      line-height: 1.38;
+    }
+
+    /* Placeholder ảnh FIG. */
+    .node-fig {
+      margin-top: auto;
+      height: 82px;
+      border: 1.2px dashed var(--accent);
+      background: var(--accent-bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4px 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .node-fig img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fig-code {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+
+    .fig-caption {
+      font-size: 8.8px;
+      color: var(--ink-muted);
+      line-height: 1.25;
+    }
+
+    .viewport-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      background: rgba(251, 250, 246, 0.92);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    /* ===== BẢNG CHI TIẾT HỒ SƠ (INSPECTOR) ===== */
+    .inspector {
+      background: var(--paper-card);
+      border: 2px solid var(--ink);
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+    }
+
+    .inspector-main {
+      padding: 20px 24px;
+      border-right: 1.5px solid var(--ink);
+    }
+
+    .inspector-side {
+      padding: 20px 24px;
+      background: rgba(235, 230, 219, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inspector-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .insp-badge {
+      color: #ffffff;
+      background: var(--fbc-blue);
+      padding: 2px 8px;
+      font-size: 0.68rem;
+    }
+
+    .inspector-title {
+      font-family: var(--font-mono);
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .inspector-role {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .inspector-desc {
+      font-size: 0.92rem;
+      color: var(--ink-body);
+      line-height: 1.65;
+      margin-bottom: 14px;
+    }
+
+    .inspector-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 3px;
+    }
+
+    .inspector-traits {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.86rem;
+      color: var(--ink-body);
+      margin-bottom: 16px;
+    }
+
+    .inspector-traits li::before {
+      content: "▪ ";
+      color: var(--fbc-blue);
+      font-weight: 700;
+    }
+
+    .conn-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .related-links { margin-top: 16px; }
+    .related-links[hidden] { display: none; }
+    .conn-chip.external { border-color: var(--fbc-blue); color: var(--fbc-blue); }
+    .conn-chip.sheet-link { border-color: var(--outsider); color: var(--outsider); }
+
+    .conn-chip {
+      background: var(--paper-card);
+      border: 1.2px solid var(--ink);
+      padding: 4px 9px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .conn-chip:hover {
+      background: var(--ink);
+      color: var(--paper-card);
+    }
+
+    .fig-preview-box {
+      border: 1.5px dashed var(--border);
+      background: var(--paper);
+      min-height: 150px;
+      max-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .fig-preview-box img {
+      max-width: 100%;
+      max-height: 198px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .img-url-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .img-url-row input {
+      flex: 1;
+      min-width: 0;
+      border: 1.2px solid var(--ink);
+      background: var(--paper-card);
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink);
+    }
+
+    .img-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .img-note {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* ===== MODAL XUẤT PNG ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(23, 26, 31, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--paper-card);
+      border: 2px solid var(--ink);
+      width: 100%;
+      max-width: 1060px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 10px 10px 0 rgba(23, 26, 31, 0.35);
+    }
+
+    .modal-head {
+      padding: 12px 18px;
+      border-bottom: 1.5px solid var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .modal-opts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .modal-opts label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px;
+      background: var(--paper-tint);
+      overflow-y: auto;
+      text-align: center;
+      flex: 1;
+    }
+
+    #exportPreviewImg {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .export-loading {
+      padding: 48px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1.5px solid var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .export-status {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--fbc-blue);
+    }
+
+    @media (max-width: 900px) {
+      .inspector {
+        grid-template-columns: 1fr;
+      }
+      .inspector-main {
+        border-right: none;
+        border-bottom: 1.5px solid var(--ink);
+      }
+      .header-meta {
+        align-items: flex-start;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 10px 10px 30px; }
+      .report-header { padding: 12px; }
+      .inspector-main, .inspector-side { padding: 14px; }
+      #viewport { height: 54vh; min-height: 320px; }
+      .sheet-tabs, .legend-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      .toolbar { padding: 8px; gap: 8px; }
+      .viewport-hint { font-size: 0; }
+      .viewport-hint::after {
+        content: 'Kéo 1 ngón để di chuyển · Chụm 2 ngón để phóng to';
+        font-size: 0.65rem;
+      }
+      #imgUrlInput, .edit-form input, .edit-form textarea, .edit-form select { font-size: 16px; }
+      .edit-grid { grid-template-columns: 1fr; }
+      .edit-field.wide { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="report-shell">
+
+    <!-- HEADER BÁO CÁO -->
+    <header class="report-header">
+      <div class="header-left">
+        <div class="doc-kicker">
+          <span id="docCode">FBC // TETHYS ARCHIVE // DOC-WW-04</span>
+          <span class="doc-stamp">THEORYCRAFT</span>
+        </div>
+        <h1 id="reportTitle">SƠ ĐỒ PHẢ HỆ &amp; LIÊN KẾT THẾ LỰC — WUTHERING WAVES</h1>
+        <p class="report-sub" id="reportSub">Tài liệu tổng hợp bởi tác giả.</p>
+      </div>
+      <div class="header-meta">
+        <div class="meta-row">COMPILER: <strong>I.V. [THO]</strong></div>
+        <div class="meta-row">CANVAS: <strong id="metaCanvas">1480 × 960 PX</strong></div>
+        <div class="meta-row">NODES: <strong id="metaNodes">16 RECORDS</strong></div>
+      </div>
+    </header>
+
+    <nav class="sheet-tabs" id="sheetTabs" aria-label="Các tờ hồ sơ"></nav>
+
+    <!-- THANH LỌC & ĐIỀU KHIỂN -->
+    <div class="toolbar">
+      <div class="legend-filters" role="group" aria-label="Lọc theo phân khu">
+        <button type="button" class="filter-pill active" data-filter="all">
+          <span class="swatch" style="background: var(--ink);"></span> <span id="allCount">Tất cả (16)</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter="origin">
+          <span class="swatch" style="background: var(--fbc-blue);"></span> Khởi nguyên / Tethys
+        </button>
+        <button type="button" class="filter-pill" data-filter="somnoire">
+          <span class="swatch" style="background: var(--fbc-gold);"></span> Somnoire / Văn minh
+        </button>
+        <button type="button" class="filter-pill" data-filter="threat">
+          <span class="swatch" style="background: var(--fbc-red);"></span> Threnodian / Xung đột
+        </button>
+        <button type="button" class="filter-pill" data-filter="outsider">
+          <span class="swatch" style="background: var(--outsider);"></span> Ngoài kế hoạc dự phòng (Contigency Protocol)
+        </button>
+      </div>
+
+      <div class="legend-controls">
+        <button type="button" class="ctrl-btn" id="btnZoomOut" title="Thu nhỏ">−</button>
+        <span class="zoom-readout" id="zoomReadout">100%</span>
+        <button type="button" class="ctrl-btn" id="btnZoomIn" title="Phóng to">+</button>
+        <button type="button" class="ctrl-btn" id="btnFit" title="Vừa khung">FIT</button>
+        <button type="button" class="ctrl-btn primary" id="btnOpenExport">XUẤT PNG</button>
+      </div>
+    </div>
+
+    <!-- SÂN KHẤU SƠ ĐỒ -->
+    <div class="viewport-card" id="viewport">
+      <div class="stage-wrapper" id="stage">
+        <div class="zones-layer" id="zonesLayer"></div>
+        <svg class="stage-svg" id="wiresSvg" viewBox="0 0 1480 960" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="nodes-layer" id="nodesLayer"></div>
+      </div>
+      <div class="viewport-hint">Kéo để di chuyển · Cuộn chuột + Ctrl để phóng to/thu nhỏ · Bấm node để xem hồ sơ</div>
+    </div>
+
+    <!-- BẢNG CHI TIẾT NODE -->
+    <section class="inspector" aria-label="Chi tiết hồ sơ được chọn">
+      <div class="edit-bar" id="editBar">
+        <span class="edit-bar-label">[ EDIT MODE // LƯU CỤC BỘ ]</span>
+        <button type="button" class="ctrl-btn" id="btnEditNode">SỬA NODE</button>
+        <button type="button" class="ctrl-btn" id="btnCopyData">COPY DATA</button>
+        <button type="button" class="ctrl-btn" id="btnExportJson">XUẤT JSON</button>
+        <button type="button" class="ctrl-btn" id="btnImportJson">NHẬP JSON</button>
+        <input type="file" id="importJsonFile" accept="application/json,.json" hidden>
+        <button type="button" class="ctrl-btn" id="btnResetSheet">RESET SHEET</button>
+        <button type="button" class="ctrl-btn" id="btnResetAll">RESET TẤT CẢ</button>
+      </div>
+      <div class="edit-banner" id="editBanner"></div>
+      <div class="inspector-main">
+        <div class="inspector-kicker">
+          <span class="insp-badge" id="inspBadge">TETHYS</span>
+          <span id="inspCode">REC-04 // THỰC TẠI</span>
+        </div>
+        <h2 class="inspector-title" id="inspTitle">HỆ THỐNG TETHYS</h2>
+        <div class="inspector-role" id="inspRole">Lõi tính toán của Black Shores</div>
+        <p class="inspector-desc" id="inspDesc"></p>
+
+        <div class="inspector-subtitle">Đặc tính &amp; ghi chú</div>
+        <ul class="inspector-traits" id="inspTraits"></ul>
+
+        <div class="inspector-subtitle">Liên kết trực tiếp</div>
+        <div class="conn-list" id="inspConns"></div>
+        <div class="related-links" id="relatedLinks" hidden>
+          <div class="inspector-subtitle">Bài viết &amp; Tư liệu liên quan</div>
+          <div class="conn-list" id="inspLinks"></div>
+        </div>
+        <form class="edit-form" id="editForm" autocomplete="off">
+          <h3>CHỈNH SỬA NỘI DUNG NODE</h3>
+          <div class="edit-readonly" id="editReadonly"></div>
+          <div class="edit-grid" id="editFields"></div>
+          <div class="edit-actions">
+            <button type="submit" class="ctrl-btn primary">LƯU NODE</button>
+            <button type="button" class="ctrl-btn" id="btnCancelEdit">HỦY</button>
+          </div>
+        </form>
+      </div>
+
+      <aside class="inspector-side">
+        <div class="inspector-subtitle" id="inspFigTitle">Tư liệu minh họa (FIG.)</div>
+        <div class="fig-preview-box" id="inspFigPreview"></div>
+
+        <div class="img-url-row">
+          <input type="url" id="imgUrlInput" placeholder="Dán URL ảnh (Cloudinary, https://...)">
+          <button type="button" class="ctrl-btn" id="btnApplyUrl">GẮN</button>
+        </div>
+
+        <div class="img-actions">
+          <label class="ctrl-btn" style="display:inline-flex;align-items:center;">
+            TẢI ẢNH MÁY
+            <input type="file" id="imgFileInput" accept="image/*" hidden>
+          </label>
+          <button type="button" class="ctrl-btn" id="btnClearImg">GỠ ẢNH</button>
+        </div>
+
+        <p class="img-note">
+          Ảnh gắn qua UI sẽ lưu tạm trên trình duyệt (localStorage). Để cố định cho mọi người xem web &amp; xuất PNG không lỗi CORS, dán link Cloudinary vào biến <code>DEFAULT_NODE_IMAGES</code> trong thẻ <code>&lt;script&gt;</code>.
+        </p>
+        <p class="img-note" id="imageStorageStatus" hidden></p>
+      </aside>
+    </section>
+
+  </div>
+
+  <!-- MODAL XUẤT ẢNH PNG -->
+  <div class="modal-backdrop" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="exportTitle">Xuất Ảnh Sơ Đồ (Canvas 2D)</div>
+        <div class="modal-opts">
+          <label><input type="radio" name="exportScale" value="2" checked> 2× Chuẩn (2960px)</label>
+          <label><input type="radio" name="exportScale" value="3"> 3× Ultra HD (4440px) <small>(2× ổn định hơn trên điện thoại)</small></label>
+          <label><input type="checkbox" id="optHeader" checked> Header</label>
+          <label><input type="checkbox" id="optLegend" checked> Chú thích</label>
+          <label><input type="checkbox" id="optFooter" checked> Footer</label>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="export-loading" id="exportLoading">Đang kết xuất sơ đồ độ phân giải cao...</div>
+        <img id="exportPreviewImg" alt="Bản xem trước sơ đồ PNG" hidden>
+      </div>
+      <div class="modal-foot">
+        <span class="export-status" id="exportStatus"></span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="ctrl-btn" id="btnCopyPng">SAO CHÉP ẢNH</button>
+          <button type="button" class="ctrl-btn primary" id="btnDownloadPng">TẢI XUỐNG PNG</button>
+          <button type="button" class="ctrl-btn" id="btnCloseExport">ĐÓNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="copyFallback" role="dialog" aria-modal="true" aria-label="Sao chép dữ liệu">
+    <div class="modal" style="max-width:720px;padding:16px;">
+      <strong class="modal-title">COPY DATA // SAO CHÉP THỦ CÔNG</strong>
+      <p style="margin:8px 0;font-size:.82rem;">Trình duyệt không cho phép ghi clipboard. Chọn và sao chép nội dung bên dưới.</p>
+      <textarea id="copyFallbackText" style="width:100%;min-height:220px;font: .75rem var(--font-mono);"></textarea>
+      <button type="button" class="ctrl-btn" id="btnCloseCopyFallback" style="margin-top:8px;">ĐÓNG</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================================================================
+      // CẤU HÌNH ẢNH MẶC ĐỊNH (Dán link Cloudinary trực tiếp vào đây)
+      // ================================================================
+      const DEFAULT_NODE_IMAGES = {
+        TETHYS: '',    // Ví dụ: 'https://res.cloudinary.com/yuyv2sdj/image/upload/.../starlight.png'
+        SOMNOIRE: '',  // Ví dụ: 'https://res.cloudinary.com/yuyv2sdj/image/upload/.../administrator.png'
+        AMETHYST: ''   // Ví dụ: 'https://res.cloudinary.com/yuyv2sdj/image/upload/.../reverse_starlight.png'
+      };
+
+      const STORAGE_KEY = 'tho_wuwa_lore_tree_images_v1';
+
+      const PALETTE = {
+        paper: '#f4f1ea',
+        paperCard: '#fbfaf6',
+        ink: '#171a1f',
+        inkBody: '#2d343d',
+        inkMuted: '#5c6670',
+        border: '#c5bfb2',
+        blue: '#1b4978',
+        blueBg: '#e7eef5',
+        gold: '#b48212',
+        goldBg: '#f6efd9',
+        red: '#a8242b',
+        redBg: '#f3e0e1',
+        outsider: '#323b68',
+        outsiderBg: '#e9eaf4'
+      };
+
+      const FACTION_META = {
+        origin:   { label: 'KHỞI NGUYÊN', color: PALETTE.blue,     bg: PALETTE.blueBg,     group: 'origin' },
+        reality:  { label: 'THỰC TẠI',    color: PALETTE.blue,     bg: PALETTE.blueBg,     group: 'origin' },
+        somnoire: { label: 'SOMNOIRE',    color: PALETTE.gold,     bg: PALETTE.goldBg,     group: 'somnoire' },
+        civ:      { label: 'VĂN MINH',    color: PALETTE.gold,     bg: PALETTE.goldBg,     group: 'somnoire' },
+        threat:   { label: 'THRENODIAN',  color: PALETTE.red,      bg: PALETTE.redBg,      group: 'threat' },
+        outsider: { label: 'OUTSIDER (CONTINGENCY PROTOCOL)', color: PALETTE.outsider, bg: PALETTE.outsiderBg, group: 'outsider' }
+      };
+
+      // ================================================================
+      // DỮ LIỆU PHÂN VÙNG
+      // ================================================================
+      const ORIGIN_ZONES = [
+        { id: 'z-origin',   cls: 'zone-origin',   label: '01 // HỆ THỐNG KHỞI NGUYÊN', x: 170,  y: 126, w: 626, h: 176, color: PALETTE.blue },
+        { id: 'z-reality',  cls: 'zone-reality',  label: '02 // THỰC TẠI & TETHYS',    x: 48,   y: 354, w: 260, h: 454, color: PALETTE.blue },
+        { id: 'z-somnoire', cls: 'zone-somnoire', label: '03 // CÕI MỘNG SOMNOIRE',    x: 328,  y: 354, w: 500, h: 564, color: PALETTE.gold, dividerY: 314, dividerLabel: 'NHÁNH TÁCH BIỆT · THÁP TRẮNG' },
+        { id: 'z-civ',      cls: 'zone-civ',      label: '04 // VĂN MINH & SENTINEL',  x: 848,  y: 354, w: 276, h: 564, color: PALETTE.gold },
+        { id: 'z-outsider', cls: 'zone-outsider', label: '05 // OUTSIDER (CONTINGENCY PROTOCOL)',          x: 1152, y: 126, w: 298, h: 792, color: PALETTE.outsider, dashed: true }
+      ];
+
+      // ================================================================
+      // DỮ LIỆU 16 NODE (TỌA ĐỘ CHUẨN, KHÔNG ĐÈ NHAU)
+      // ================================================================
+      const ORIGIN_NODES = [
+        // 01. Khởi nguyên
+        {
+          id: 'ROVER', code: 'REC-01', faction: 'origin',
+          x: 194, y: 172, w: 224, h: 108,
+          title: 'ROVER',
+          role: 'Arbiter / Giao thức dự phòng #3',
+          short: 'Chiết xuất Reverberation lấy Forte; nắm quyền chỉ huy Tethys.',
+          desc: 'Thực thể trung tâm nắm giữ Giao thức dự phòng #3 (Arbiter). Có năng lực chiết xuất Reverberation để hấp thu/đọc Forte, trực tiếp nắm quyền chỉ huy tối cao đối với Hệ thống Tethys và đối đầu trực diện trong vòng lặp Möbius với Amethyst.',
+          traits: [
+            'Năng lực: Chiết xuất Reverberation để lấy Forte.',
+            'Vai trò hệ thống: Chỉ huy tối cao của Black Shores / Tethys.',
+            'Liên kết ngang với Lucia Goddess tại tầng Khởi Nguyên.',
+            'Nằm trong vòng lặp xung đột trực diện với Amethyst.'
+          ]
+        },
+        {
+          id: 'LUCIA', code: 'REC-02', faction: 'origin',
+          x: 526, y: 172, w: 246, h: 108,
+          title: 'LUCIA GODDESS',
+          role: 'First Instance · Nghị quyết K626',
+          short: 'Nắm giữ trục Thời gian; khởi phát 3 nhánh Thực tại, Somnoire và Sentinel.',
+          desc: 'Thực thể khởi nguyên thứ nhất (First Instance) gắn với Nghị quyết K626. Nắm giữ trục Thời gian, nối ngang với Rover và trực tiếp phân tách thành ba nhánh lớn: Thực tại & Tethys, cõi mộng Somnoire (cùng Meta), và chuỗi Sentinel / Exotrider (khi kết hợp với Nền văn minh Hà).',
+          traits: [
+            'Nắm giữ trục Thời gian (đối xứng với trục Không gian của Shorekeeper).',
+            'Tạo ra Shorekeeper / Sò và cõi mộng Somnoire.',
+            'Là mẹ đẻ của Meta — chủ sở hữu Somnoire.',
+            'Kết hợp với Nền văn minh Hà (Hé) để khai sinh Sentinel / Exotrider.'
+          ]
+        },
+
+        // 02. Thực tại & Tethys
+        {
+          id: 'SHOREKEEPER', code: 'REC-03', faction: 'reality',
+          x: 64, y: 392, w: 228, h: 112,
+          title: 'SHOREKEEPER / SÒ',
+          role: 'Second Instance · Trục Không gian',
+          short: 'Tôi luyện Remnant thành Sonoro; hợp nhất cùng Tethys.',
+          desc: 'Thực thể thứ hai (Second Instance) được khởi tạo từ Lucia Goddess, nắm giữ trục Không gian và chức năng tôi luyện Remnant thành Sonoro. Sau đó hợp nhất thành một thể với lõi tính toán Hệ thống Tethys của Black Shores.',
+          traits: [
+            'Đối cực không gian với trục Thời gian của Lucia.',
+            'Chức năng: Tôi luyện Remnant thành Sonoro.',
+            'Hợp nhất thành một thể với Hệ thống Tethys.'
+          ]
+        },
+        {
+          id: 'TETHYS', code: 'REC-04', faction: 'reality',
+          x: 64, y: 576, w: 228, h: 204,
+          title: 'HỆ THỐNG TETHYS',
+          role: 'Lõi tính toán Black Shores',
+          short: 'Không có bất kỳ Record nào về Amethyst.',
+          desc: 'Siêu hệ thống tính toán và lưu trữ vận hành Black Shores, hợp nhất trực tiếp với Shorekeeper và chịu sự chỉ huy của Rover. Đặc biệt, kho dữ liệu của Tethys hoàn toàn mù thông tin (không lưu bất kỳ Record nào) về Amethyst cũng như vùng Ngoài Luồng.',
+          traits: [
+            'Hợp nhất một thể cùng Shorekeeper / Sò.',
+            'Chịu quyền chỉ huy từ Rover (Arbiter).',
+            'Điểm mù tuyệt đối: Không tồn tại Record về Amethyst.'
+          ],
+          figCode: 'FIG. 01',
+          figCaption: 'Hoa Starlight (Black Shores)'
+        },
+
+        // 03. Cõi mộng Somnoire
+        {
+          id: 'SOMNOIRE', code: 'REC-05', faction: 'somnoire',
+          x: 344, y: 392, w: 210, h: 200,
+          title: 'SOMNOIRE',
+          role: 'Cõi mộng ngoại vi',
+          short: 'Do Lucia trực tiếp tạo ra; nằm ngoài quyền quản lý của Tethys.',
+          desc: 'Miền không gian cõi mộng do chính Lucia Goddess trực tiếp kiến tạo. Dù xuất phát từ tầng Khởi Nguyên, Somnoire vận hành độc lập bên ngoài phạm vi giám sát và quản lý của Hệ thống Tethys.',
+          traits: [
+            'Được tạo ra trực tiếp bởi Lucia Goddess.',
+            'Nằm ngoài phạm vi quản lý của Tethys.',
+            'Thuộc quyền sở hữu và điều phối của Meta.'
+          ],
+          figCode: 'FIG. 02',
+          figCaption: 'Administrator'
+        },
+        {
+          id: 'META', code: 'REC-06', faction: 'somnoire',
+          x: 598, y: 392, w: 214, h: 112,
+          title: 'META',
+          role: 'Chủ sở hữu Somnoire',
+          short: 'Con Lucia; từng giả dạng Dorothy gặp Rover và nhắc về Mẹ.',
+          desc: 'Con đẻ của Lucia Goddess và là chủ sở hữu thực sự của Somnoire. Từng mượn thân phận Dorothy để tiếp cận Rover từ trước và nhắc đến "Mẹ". Là người tạo ra hai con mèo giữ cổng Ivory và Ebony.',
+          traits: [
+            'Quan hệ trực hệ: Con đẻ của Lucia Goddess.',
+            'Từng đóng giả Dorothy để gặp Rover từ sớm.',
+            'Tạo ra Ivory Gatekeeper và Ebony Gatekeeper.'
+          ]
+        },
+        {
+          id: 'IVORY', code: 'REC-07', faction: 'somnoire', compact: true,
+          x: 572, y: 558, w: 116, h: 88,
+          title: 'IVORY GATEKEEPER',
+          role: 'Mèo trắng chạy việc',
+          short: 'Sứ giả do Meta tạo ra.',
+          desc: 'Một trong hai thực thể mèo chạy việc do Meta tạo ra nhằm dẫn lối và thực thi các nhiệm vụ canh giữ bên trong Somnoire.',
+          traits: [
+            'Tạo vật trực tiếp từ Meta.',
+            'Hình thái: Mèo trắng canh cổng (cặp đôi với Ebony).'
+          ]
+        },
+        {
+          id: 'EBONY', code: 'REC-08', faction: 'somnoire', compact: true,
+          x: 698, y: 558, w: 116, h: 88,
+          title: 'EBONY GATEKEEPER',
+          role: 'Mèo đen chạy việc',
+          short: 'Sứ giả do Meta tạo ra.',
+          desc: 'Thực thể mèo đen chạy việc song hành cùng Ivory Gatekeeper, do Meta tạo ra để phụ trách các cổng và luồng vận hành cõi mộng.',
+          traits: [
+            'Tạo vật trực tiếp từ Meta.',
+            'Hình thái: Mèo đen canh cổng (cặp đôi với Ivory).'
+          ]
+        },
+        {
+          id: 'WHITE_TOWER', code: 'REC-09', faction: 'threat',
+          x: 348, y: 688, w: 212, h: 84,
+          title: 'THÁP TRẮNG',
+          role: 'Threnodian',
+          short: 'Thực thể tai ương tách biệt bên nhánh Somnoire.',
+          desc: 'Một Threnodian nằm ở phân nhánh tách biệt bên cạnh trục Somnoire chính. Khi kết hợp với Nền văn minh địa phương đã khai sinh ra D / Aurellia.',
+          traits: [
+            'Phân loại: Threnodian (mối đe dọa tầng cao).',
+            'Tổ hợp cùng Nền văn minh địa phương → D / Aurellia.'
+          ]
+        },
+        {
+          id: 'LOCAL_CIV', code: 'REC-10', faction: 'civ',
+          x: 596, y: 688, w: 212, h: 84,
+          title: 'NỀN VĂN MINH ĐỊA PHƯƠNG',
+          role: 'Cơ sở bản địa',
+          short: 'Yếu tố bản địa giao thoa với Tháp Trắng.',
+          desc: 'Nền văn minh bản địa đứng tách biệt ở nhánh này; khi va chạm và kết hợp với Tháp Trắng (Threnodian) đã tạo thành thực thể D / Aurellia.',
+          traits: [
+            'Tách biệt với trục tạo dựng của Somnoire / Meta.',
+            'Kết hợp cùng Tháp Trắng → D / Aurellia.'
+          ]
+        },
+        {
+          id: 'AURELLIA', code: 'REC-11', faction: 'threat',
+          x: 452, y: 808, w: 252, h: 86,
+          title: 'D / AURELLIA',
+          role: 'Thực thể kết tinh',
+          short: 'Sinh ra từ Tháp Trắng + Nền văn minh địa phương.',
+          desc: 'Thực thể được tạo ra trực tiếp từ sự kết hợp giữa Threnodian Tháp Trắng và Nền văn minh địa phương tại phân nhánh tách biệt cạnh Somnoire.',
+          traits: [
+            'Nguồn gốc kép: Tháp Trắng (Threnodian) + Văn minh địa phương.',
+            'Đứng độc lập với nhánh mèo canh cổng của Meta.'
+          ]
+        },
+
+        // 04. Văn minh & Sentinel
+        {
+          id: 'HE_CIV', code: 'REC-12', faction: 'civ',
+          x: 886, y: 392, w: 220, h: 88,
+          title: 'NỀN VĂN MINH HÀ (Hé)',
+          role: 'Văn minh khởi nguồn',
+          short: 'Kết hợp với Lucia Goddess để tạo Sentinel.',
+          desc: 'Nền văn minh cổ Hà (Hé) giữ vai trò cấu thành cùng với Lucia Goddess để sản sinh ra hệ thống Sentinel / Exotrider.',
+          traits: [
+            'Phối hợp trực tiếp với Lucia Goddess (First Instance).',
+            'Tạo nên dàn Sentinel / Exotrider.'
+          ]
+        },
+        {
+          id: 'SENTINEL', code: 'REC-13', faction: 'civ',
+          x: 886, y: 562, w: 220, h: 108,
+          title: 'SENTINEL / EXOTRIDER',
+          role: 'Hậu duệ kiến tạo',
+          short: 'Định hình và bảo trợ văn hóa xuống Solaris-3.',
+          desc: 'Dàn Sentinel / Exotrider ra đời từ sự kết hợp giữa Lucia Goddess và Nền văn minh Hà (Hé). Từ tầng này chiếu xuống Solaris-3 với mối quan hệ "Thuộc địa văn hóa".',
+          traits: [
+            'Sản phẩm của Lucia Goddess + Nền văn minh Hà (Hé).',
+            'Chiếu ảnh hưởng xuống Solaris-3 ("Thuộc địa văn hóa").'
+          ]
+        },
+        {
+          id: 'SOLARIS', code: 'REC-14', faction: 'civ',
+          x: 886, y: 774, w: 220, h: 110,
+          title: 'SOLARIS-3',
+          role: 'Thế giới hạ tầng',
+          short: 'Tiếp nhận mô hình "Thuộc địa văn hóa".',
+          desc: 'Thế giới chính nơi các chiến dịch diễn ra, chịu sự dẫn dắt và áp đặt khung nền văn hóa trực tiếp từ dàn Sentinel / Exotrider.',
+          traits: [
+            'Nhận liên kết "Thuộc địa văn hóa" từ Sentinel / Exotrider.',
+            'Là điểm giao hội giữa tàn dư Khởi Nguyên và các phe phái hiện tại.'
+          ]
+        },
+
+        // 05. Vùng OUTSIDER (Contingency Protocol)
+        {
+          id: 'AMETHYST', code: 'REC-15', faction: 'outsider',
+          x: 1178, y: 172, w: 246, h: 210,
+          title: 'AMETHYST',
+          role: 'Kẻ ngoài luồng · Starlight đảo nghịch',
+          short: 'Đảo pha Remnant; muốn xin xương sườn và thủ cấp của Rover.',
+          desc: 'Thực thể nằm hoàn toàn ngoài hệ quy chiếu của Tethys (không có bất kỳ Record nào). Mang hoa Starlight đảo nghịch, sở hữu năng lực đảo pha Remnant (biến Sonoro ngược về lõi thông tin, khóa/mở Forte) và trực tiếp đối đầu với Rover trong vòng lặp Möbius.',
+          traits: [
+            'Mang biểu tượng hoa Starlight đảo nghịch.',
+            'Đảo pha Remnant: Sonoro → lõi thông tin, khóa/mở Forte.',
+            'Mục tiêu: Muốn xin xương sườn và thủ cấp của Rover.',
+            'Dẫn dắt lịch sử & mở mốc công nghệ cho New Federation.'
+          ],
+          figCode: 'FIG. 03',
+          figCaption: 'Starlight đảo nghịch'
+        },
+        {
+          id: 'NEW_FED', code: 'REC-16', faction: 'outsider',
+          x: 1178, y: 562, w: 246, h: 126,
+          title: 'NEW FEDERATION',
+          role: 'Siêu cường công nghệ',
+          short: 'Nhận tác động mở mốc công nghệ và dẫn dắt lịch sử.',
+          desc: 'Thế lực công nghệ hùng mạnh chịu ảnh hưởng trực tiếp từ Amethyst ngoài luồng — mở ra các mốc đột phá công nghệ và định hướng tiến trình lịch sử tách khỏi sự giám sát của Tethys.',
+          traits: [
+            'Liên kết trực tiếp từ Amethyst.',
+            'Nhãn quan hệ: "Mở mốc công nghệ & dẫn dắt lịch sử".',
+            'Tách biệt với tuyến kiểm soát của Black Shores / Tethys.'
+          ]
+        }
+      ];
+
+      const ORIGIN_NODE_MAP = Object.fromEntries(ORIGIN_NODES.map(n => [n.id, n]));
+
+      // Cấu hình vòng lặp Möbius (Gerono lemniscate chuẩn 1 điểm xoắn duy nhất)
+      const ORIGIN_MOBIUS = {
+        x1: ORIGIN_NODE_MAP.ROVER.x + ORIGIN_NODE_MAP.ROVER.w / 2,         // 306
+        x2: ORIGIN_NODE_MAP.AMETHYST.x + ORIGIN_NODE_MAP.AMETHYST.w / 2,   // 1301
+        nodeTopY: ORIGIN_NODE_MAP.ROVER.y,                          // 172
+        busY: 52,                                            // đỉnh ~26.5, đáy ~77.5
+        a: 58,
+        b: 40,
+        ribbonW: 11,
+        innerW: 7.2,
+        label: 'VÒNG LẶP MÖBIUS // XUNG ĐỘT TRỰC DIỆN',
+        labelY: 102                                          // hộp nhãn y: 89..115
+      };
+
+      // ================================================================
+      // DỮ LIỆU ĐƯỜNG NỐI TRỰC GIAO
+      // ================================================================
+      const ORIGIN_WIRES = [
+        // Origin horizontal link
+        {
+          id: 'w-rover-lucia', from: 'ROVER', to: 'LUCIA', group: 'origin',
+          color: PALETTE.blue, width: 2.2, arrowEnd: false,
+          pts: [[418, 226], [526, 226]],
+          label: 'NGANG HÀNG', lx: 472, ly: 226
+        },
+        // Rover -> Tethys command (dashed blue along far-left lane)
+        {
+          id: 'w-rover-tethys', from: 'ROVER', to: 'TETHYS', group: 'origin',
+          color: PALETTE.blue, width: 1.8, dash: '6 5', arrowEnd: true,
+          pts: [[194, 226], [24, 226], [24, 678], [64, 678]],
+          label: 'CHỈ HUY', lx: 98, ly: 226
+        },
+        // Lucia -> Bus at y = 330
+        {
+          id: 'w-lucia-shore', from: 'LUCIA', to: 'SHOREKEEPER', group: 'origin',
+          color: PALETTE.blue, width: 2.2, arrowEnd: true,
+          pts: [[649, 280], [649, 330], [178, 330], [178, 392]],
+          label: 'SECOND INSTANCE', lx: 178, ly: 330
+        },
+        // Shorekeeper -> Tethys
+        {
+          id: 'w-shore-tethys', from: 'SHOREKEEPER', to: 'TETHYS', group: 'origin',
+          color: PALETTE.blue, width: 2.2, arrowEnd: true, arrowStart: true,
+          pts: [[178, 504], [178, 576]],
+          label: 'HỢP NHẤT', lx: 178, ly: 540
+        },
+        // Lucia -> Somnoire
+        {
+          id: 'w-lucia-somnoire', from: 'LUCIA', to: 'SOMNOIRE', group: 'somnoire',
+          color: PALETTE.gold, width: 2.2, arrowEnd: true,
+          pts: [[649, 330], [449, 330], [449, 392]],
+          label: 'TẠO RA', lx: 449, ly: 364
+        },
+        // Lucia -> Meta
+        {
+          id: 'w-lucia-meta', from: 'LUCIA', to: 'META', group: 'somnoire',
+          color: PALETTE.gold, width: 2.2, arrowEnd: true,
+          pts: [[649, 330], [705, 330], [705, 392]],
+          label: 'MẸ ĐẺ', lx: 705, ly: 364
+        },
+        // Meta -> Somnoire (owner)
+        {
+          id: 'w-meta-somnoire', from: 'META', to: 'SOMNOIRE', group: 'somnoire',
+          color: PALETTE.gold, width: 1.8, dash: '5 4', arrowEnd: true,
+          pts: [[598, 448], [554, 448]],
+          label: 'CHỦ', lx: 576, ly: 428
+        },
+        // Meta -> Ivory & Ebony
+        {
+          id: 'w-meta-ivory', from: 'META', to: 'IVORY', group: 'somnoire',
+          color: PALETTE.gold, width: 2, arrowEnd: true,
+          pts: [[705, 504], [705, 530], [630, 530], [630, 558]]
+        },
+        {
+          id: 'w-meta-ebony', from: 'META', to: 'EBONY', group: 'somnoire',
+          color: PALETTE.gold, width: 2, arrowEnd: true,
+          pts: [[705, 530], [756, 530], [756, 558]]
+        },
+        // White Tower + Local Civ -> Aurellia
+        {
+          id: 'w-wt-lc-join', from: 'WHITE_TOWER', to: 'LOCAL_CIV', group: 'threat',
+          color: PALETTE.red, width: 2, arrowEnd: false,
+          pts: [[560, 730], [596, 730]],
+          junction: { x: 578, y: 730, sym: '+', color: PALETTE.red }
+        },
+        {
+          id: 'w-join-aurellia', from: 'WHITE_TOWER', to: 'AURELLIA', group: 'threat',
+          color: PALETTE.red, width: 2.2, arrowEnd: true,
+          pts: [[578, 730], [578, 808]]
+        },
+        // Lucia + He Civ -> Sentinel (routes cleanly down x = 866 gutter)
+        {
+          id: 'w-lucia-sent-join', from: 'LUCIA', to: 'SENTINEL', group: 'somnoire',
+          color: PALETTE.gold, width: 2.2, arrowEnd: false,
+          pts: [[649, 330], [866, 330], [866, 520], [996, 520]]
+        },
+        {
+          id: 'w-he-sent-join', from: 'HE_CIV', to: 'SENTINEL', group: 'somnoire',
+          color: PALETTE.gold, width: 2.2, arrowEnd: false,
+          pts: [[996, 480], [996, 520]],
+          junction: { x: 996, y: 520, sym: '+', color: PALETTE.gold }
+        },
+        {
+          id: 'w-sent-down', from: 'SENTINEL', to: 'SENTINEL', group: 'somnoire',
+          color: PALETTE.gold, width: 2.2, arrowEnd: true,
+          pts: [[996, 520], [996, 562]]
+        },
+        // Sentinel -> Solaris-3
+        {
+          id: 'w-sent-solaris', from: 'SENTINEL', to: 'SOLARIS', group: 'somnoire',
+          color: PALETTE.gold, width: 2.2, arrowEnd: true,
+          pts: [[996, 670], [996, 774]],
+          label: 'THUỘC ĐỊA VĂN HÓA', lx: 996, ly: 722
+        },
+        // Amethyst -> New Federation
+        {
+          id: 'w-ame-newfed', from: 'AMETHYST', to: 'NEW_FED', group: 'outsider',
+          color: PALETTE.outsider, width: 2.2, arrowEnd: true,
+          pts: [[1301, 382], [1301, 562]],
+          labelLines: ['MỞ MỐC CÔNG NGHỆ &', 'DẪN DẮT LỊCH SỬ'],
+          lx: 1301, ly: 472
+        }
+      ];
+
+      // Danh sách liên kết hiển thị ở Inspector
+      const ORIGIN_CONNECTIONS = {
+        ROVER: ['LUCIA', 'TETHYS', 'AMETHYST'],
+        LUCIA: ['ROVER', 'SHOREKEEPER', 'SOMNOIRE', 'META', 'HE_CIV', 'SENTINEL'],
+        SHOREKEEPER: ['LUCIA', 'TETHYS'],
+        TETHYS: ['SHOREKEEPER', 'ROVER'],
+        SOMNOIRE: ['LUCIA', 'META'],
+        META: ['LUCIA', 'SOMNOIRE', 'IVORY', 'EBONY'],
+        IVORY: ['META'],
+        EBONY: ['META'],
+        WHITE_TOWER: ['LOCAL_CIV', 'AURELLIA'],
+        LOCAL_CIV: ['WHITE_TOWER', 'AURELLIA'],
+        AURELLIA: ['WHITE_TOWER', 'LOCAL_CIV'],
+        HE_CIV: ['LUCIA', 'SENTINEL'],
+        SENTINEL: ['LUCIA', 'HE_CIV', 'SOLARIS'],
+        SOLARIS: ['SENTINEL'],
+        AMETHYST: ['ROVER', 'NEW_FED'],
+        NEW_FED: ['AMETHYST']
+      };
+
+      const SHEETS = [{
+        id: 'origin',
+        tabLabel: '01 // KHỞI NGUYÊN & THẾ LỰC',
+        docCode: 'THO ARCHIVE // DOC-WW-01',
+        title: 'SƠ ĐỒ PHẢ HỆ & LIÊN KẾT ',
+        subtitle: 'Tài liệu tổng hợp từ tác giả.',
+        stageW: 1480,
+        stageH: 960,
+        defaultSelected: 'TETHYS',
+        draft: false,
+        mobius: ORIGIN_MOBIUS,
+        stamp: {
+          x: 1178, y: 734, w: 246, h: 150,
+          title: '[ TETHYS BLIND SPOT ]',
+          lines: ['Không có bất kỳ Record nào', 'trong kho dữ liệu Tethys.', 'ZERO DIRECT LINKS']
+        },
+        zones: ORIGIN_ZONES,
+        nodes: ORIGIN_NODES,
+        wires: ORIGIN_WIRES,
+        connections: ORIGIN_CONNECTIONS
+      }
+      /* Template Sheet 02:
+      ,{
+        id: 'new-fed',
+        tabLabel: '02 // NEW FEDERATION',
+        docCode: 'THO ARCHIVE // DOC-WW-02',
+        title: 'NEW FEDERATION',
+        subtitle: '',
+        stageW: 1480,
+        stageH: 960,
+        defaultSelected: '',
+        draft: true,
+        mobius: null,
+        stamp: null,
+        zones: [],
+        nodes: [],
+        wires: [],
+        connections: {}
+      }
+      */
+      ];
+      function cloneData(value) {
+        try {
+          return JSON.parse(JSON.stringify(value));
+        } catch (err) {
+          throw new Error(`Không thể sao chép dữ liệu hồ sơ: ${err.message || err}`);
+        }
+      }
+      const DEFAULT_SHEETS = cloneData(SHEETS);
+      const DATA_VERSION = 'v1';
+      const NODES_STORAGE_KEY = 'tho_wuwa_lore_tree_nodes_v1';
+      let activeSheet = SHEETS[0];
+      let STAGE_W = activeSheet.stageW;
+      let STAGE_H = activeSheet.stageH;
+      let ZONES = activeSheet.zones;
+      let NODES = activeSheet.nodes;
+      let WIRES = activeSheet.wires;
+      let CONNECTIONS = activeSheet.connections;
+      let MOBIUS = activeSheet.mobius;
+      let NODE_MAP = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+      // ================================================================
+      // QUẢN LÝ ẢNH FIG. (localStorage + cấu hình mặc định)
+      // ================================================================
+      function loadStoredImages() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const stored = JSON.parse(raw);
+            if (isRecord(stored) && Object.values(stored).every(value => typeof value === 'string')) {
+              return { ...DEFAULT_NODE_IMAGES, ...stored };
+            }
+            throw new Error('Dữ liệu ảnh lưu cục bộ không hợp lệ.');
+          }
+        } catch (err) {
+          const status = document.getElementById('imageStorageStatus');
+          status.textContent = `Không thể đọc ảnh đã lưu cục bộ: ${err.message || err}`;
+          status.hidden = false;
+        }
+        return { ...DEFAULT_NODE_IMAGES };
+      }
+
+      const nodeImages = loadStoredImages();
+
+      function getNodeImage(nodeId) {
+        return nodeImages[`${activeSheet.id}:${nodeId}`] || nodeImages[nodeId] || '';
+      }
+
+      function setNodeImage(nodeId, value) {
+        nodeImages[`${activeSheet.id}:${nodeId}`] = value;
+      }
+
+      function saveImages() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nodeImages));
+          document.getElementById('imageStorageStatus').hidden = true;
+          return true;
+        } catch (err) {
+          const status = document.getElementById('imageStorageStatus');
+          status.textContent = `Không thể lưu ảnh cục bộ: ${err.message || err}`;
+          status.hidden = false;
+          if (editMode) document.getElementById('editBanner').textContent = `Không thể lưu ảnh cục bộ: ${err.message || err}`;
+          return false;
+        }
+      }
+
+      const CONTENT_FIELDS = ['code', 'faction', 'title', 'role', 'short', 'desc', 'traits', 'figCode', 'figCaption', 'links'];
+      let staleNodeDraft = null;
+      let activeFilter = 'all';
+      let selectedId = 'TETHYS';
+      let editMode = false;
+      let editFormOpen = false;
+      let initialSheetId = 'origin';
+      let initialNodeId = '';
+      try {
+        const query = new URLSearchParams(window.location.search);
+        editMode = query.get('edit') === '1';
+        initialSheetId = query.get('sheet') || 'origin';
+        initialNodeId = query.get('node') || '';
+      } catch (err) {
+        // Direct file access may not expose URL state consistently.
+      }
+
+      function isRecord(value) {
+        return value !== null && typeof value === 'object' && !Array.isArray(value);
+      }
+
+      function sanitizeLinks(value) {
+        if (!Array.isArray(value)) return [];
+        return value.map(link => {
+          if (!isRecord(link) || typeof link.label !== 'string') return null;
+          const keys = Object.keys(link);
+          if (typeof link.url === 'string' && keys.every(key => key === 'label' || key === 'url')
+            && /^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(link.url)) {
+            return { label: link.label, url: link.url };
+          }
+          if (typeof link.sheet === 'string' && typeof link.node === 'string'
+            && keys.every(key => key === 'label' || key === 'sheet' || key === 'node')
+            && SHEETS.some(sheet => sheet.id === link.sheet && sheet.nodes.some(node => node.id === link.node))) {
+            return { label: link.label, sheet: link.sheet, node: link.node };
+          }
+          return null;
+        }).filter(Boolean);
+      }
+
+      function sanitizeOverride(value) {
+        if (!isRecord(value)) return null;
+        const clean = {};
+        for (const field of CONTENT_FIELDS) {
+          if (!(field in value)) continue;
+          const fieldValue = value[field];
+          if (field === 'faction' && typeof fieldValue === 'string' && Object.prototype.hasOwnProperty.call(FACTION_META, fieldValue)) clean[field] = fieldValue;
+          else if (field === 'traits' && Array.isArray(fieldValue) && fieldValue.every(item => typeof item === 'string')) clean[field] = fieldValue.slice();
+          else if (field === 'links') clean.links = sanitizeLinks(fieldValue);
+          else if (['code', 'title', 'role', 'short', 'desc', 'figCode', 'figCaption'].includes(field) && typeof fieldValue === 'string') clean[field] = fieldValue;
+        }
+        return clean;
+      }
+
+      function validateBackup(backup) {
+        if (!isRecord(backup) || backup.version !== DATA_VERSION || typeof backup.updatedAt !== 'string'
+          || !isRecord(backup.overrides) || !isRecord(backup.images)
+          || Object.values(backup.images).some(value => typeof value !== 'string')) {
+          throw new Error('Cấu trúc JSON không hợp lệ hoặc không tương thích phiên bản.');
+        }
+        const imageKeys = new Set(SHEETS.flatMap(sheet => sheet.nodes.flatMap(node => [node.id, `${sheet.id}:${node.id}`])));
+        if (Object.keys(backup.images).some(key => !imageKeys.has(key))) {
+          throw new Error('Backup có key ảnh không thuộc sheet/node đã biết.');
+        }
+        Object.entries(backup.overrides).forEach(([sheetId, sheetOverrides]) => {
+          const sheet = SHEETS.find(item => item.id === sheetId);
+          if (!sheet || !isRecord(sheetOverrides)) throw new Error(`Overrides không hợp lệ cho sheet "${sheetId}".`);
+          Object.entries(sheetOverrides).forEach(([nodeId, override]) => {
+            if (!sheet.nodes.some(node => node.id === nodeId) || !isRecord(override) || !Object.keys(override).length) {
+              throw new Error(`Node override không hợp lệ: ${sheetId}/${nodeId}.`);
+            }
+            if (Object.keys(override).some(field => !CONTENT_FIELDS.includes(field))) {
+              throw new Error(`Override chứa trường không được phép: ${sheetId}/${nodeId}.`);
+            }
+            const clean = sanitizeOverride(override);
+            if (!clean || Object.keys(clean).length !== Object.keys(override).length
+              || ('links' in override && (!Array.isArray(override.links) || clean.links.length !== override.links.length))) {
+              throw new Error(`Dữ liệu node không hợp lệ: ${sheetId}/${nodeId}.`);
+            }
+          });
+        });
+      }
+
+      function applyNodeOverrides(overrides) {
+        if (!isRecord(overrides)) return;
+        SHEETS.forEach(sheet => {
+          const sheetOverrides = overrides[sheet.id];
+          if (!isRecord(sheetOverrides)) return;
+          sheet.nodes.forEach(node => {
+            const override = sanitizeOverride(sheetOverrides[node.id]);
+            if (override) Object.assign(node, override);
+          });
+        });
+      }
+
+      function readNodeDraft() {
+        try {
+          const raw = localStorage.getItem(NODES_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!isRecord(parsed) || !isRecord(parsed.overrides)) throw new Error('Cấu trúc bản nháp không hợp lệ.');
+          if (parsed.version !== DATA_VERSION) {
+            staleNodeDraft = parsed;
+            return;
+          }
+          applyNodeOverrides(parsed.overrides);
+        } catch (err) {
+          staleNodeDraft = null;
+          if (editMode) document.getElementById('editBanner').textContent = `Không thể đọc bản nháp lưu cục bộ: ${err.message || err}`;
+        }
+      }
+
+      function collectOverrides() {
+        const overrides = {};
+        SHEETS.forEach(sheet => {
+          const defaults = DEFAULT_SHEETS.find(item => item.id === sheet.id);
+          if (!defaults) return;
+          const nodes = {};
+          sheet.nodes.forEach(node => {
+            const original = defaults.nodes.find(item => item.id === node.id);
+            if (!original) return;
+            const changed = {};
+            CONTENT_FIELDS.forEach(field => {
+              if (JSON.stringify(node[field]) !== JSON.stringify(original[field]) && node[field] !== undefined) {
+                changed[field] = node[field];
+              }
+            });
+            if (Object.keys(changed).length) nodes[node.id] = changed;
+          });
+          if (Object.keys(nodes).length) overrides[sheet.id] = nodes;
+        });
+        return overrides;
+      }
+
+      function saveNodeDraft() {
+        if (staleNodeDraft) {
+          document.getElementById('editBanner').textContent = 'Hãy chọn giữ bản nháp cũ hoặc dùng bản gốc mới trước khi lưu.';
+          return false;
+        }
+        try {
+          localStorage.setItem(NODES_STORAGE_KEY, JSON.stringify({
+            version: DATA_VERSION,
+            updatedAt: new Date().toISOString(),
+            overrides: collectOverrides()
+          }));
+          return true;
+        } catch (err) {
+          document.getElementById('editBanner').textContent = `Không thể lưu bản nháp cục bộ: ${err.message || err}`;
+          return false;
+        }
+      }
+
+      readNodeDraft();
+
+      // ================================================================
+      // VẼ MÖBIUS LOOP (DẠNG ∞ CHUẨN 1 ĐIỂM XOẮN DUY NHẤT)
+      // ================================================================
+      function sampleMobiusPath(cx, cy, a, b, tStart, tEnd, steps, close) {
+        let d = '';
+        for (let i = 0; i <= steps; i++) {
+          const t = tStart + ((tEnd - tStart) * i) / steps;
+          const x = cx + a * Math.cos(t);
+          const y = cy + b * Math.sin(t) * Math.cos(t);
+          d += (i === 0 ? 'M ' : ' L ') + x.toFixed(2) + ' ' + y.toFixed(2);
+        }
+        return close ? d + ' Z' : d;
+      }
+
+      function drawMobiusLoopSVG(svgGroup, mobius) {
+        if (!mobius) return;
+        const NS = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs) => {
+          const node = document.createElementNS(NS, tag);
+          for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+          return node;
+        };
+
+        const { x1, x2, nodeTopY, busY, a, b, ribbonW, innerW, label, labelY } = mobius;
+        const cx = (x1 + x2) / 2;
+        const cy = busY;
+
+        // 1) Hai trục trực giao nối từ đỉnh ROVER và AMETHYST chạm mép ngoài vòng lặp
+        const wingD = `M ${x1} ${nodeTopY} V ${cy} H ${cx - a - 4.5} M ${x2} ${nodeTopY} V ${cy} H ${cx + a + 4.5}`;
+        svgGroup.appendChild(el('path', {
+          d: wingD,
+          fill: 'none',
+          stroke: PALETTE.red,
+          'stroke-width': 2.2,
+          'stroke-linejoin': 'miter'
+        }));
+
+        // Hai mũi tên chỉ xuống ROVER và AMETHYST
+        [x1, x2].forEach(x => {
+          svgGroup.appendChild(el('polygon', {
+            points: `${x - 4.5},${nodeTopY - 8} ${x + 4.5},${nodeTopY - 8} ${x},${nodeTopY}`,
+            fill: PALETTE.red
+          }));
+        });
+
+        // 2) Vòng lặp chính (lớp nền dưới)
+        const fullD = sampleMobiusPath(cx, cy, a, b, 0, Math.PI * 2, 140, true);
+        svgGroup.appendChild(el('path', {
+          d: fullD, fill: 'none', stroke: PALETTE.red, 'stroke-width': ribbonW, 'stroke-linejoin': 'round'
+        }));
+        svgGroup.appendChild(el('path', {
+          d: fullD, fill: 'none', stroke: PALETTE.redBg, 'stroke-width': innerW, 'stroke-linejoin': 'round'
+        }));
+
+        // 3) Hiệu ứng đè trên/dưới tại duy nhất điểm giao t = 1.5π
+        const cutD = sampleMobiusPath(cx, cy, a, b, 1.5 * Math.PI - 0.34, 1.5 * Math.PI + 0.34, 24, false);
+        const overD = sampleMobiusPath(cx, cy, a, b, 1.5 * Math.PI - 0.48, 1.5 * Math.PI + 0.48, 32, false);
+
+        svgGroup.appendChild(el('path', {
+          d: cutD, fill: 'none', stroke: PALETTE.paper, 'stroke-width': ribbonW + 6, 'stroke-linecap': 'butt'
+        }));
+        svgGroup.appendChild(el('path', {
+          d: overD, fill: 'none', stroke: PALETTE.red, 'stroke-width': ribbonW, 'stroke-linecap': 'round'
+        }));
+        svgGroup.appendChild(el('path', {
+          d: overD, fill: 'none', stroke: PALETTE.redBg, 'stroke-width': innerW, 'stroke-linecap': 'round'
+        }));
+
+        // 4) Hộp nhãn đặt dưới đáy dải băng (không chạm dây, không chạm node)
+        const boxW = 288;
+        const boxH = 26;
+        svgGroup.appendChild(el('rect', {
+          x: cx - boxW / 2,
+          y: labelY - boxH / 2,
+          width: boxW,
+          height: boxH,
+          fill: PALETTE.redBg,
+          stroke: PALETTE.red,
+          'stroke-width': 1.4
+        }));
+        const text = el('text', {
+          x: cx,
+          y: labelY + 3.5,
+          'text-anchor': 'middle',
+          fill: PALETTE.red,
+          'font-family': 'IBM Plex Mono, monospace',
+          'font-size': 10,
+          'font-weight': 700,
+          'letter-spacing': '0.07em'
+        });
+        text.textContent = label;
+        svgGroup.appendChild(text);
+      }
+
+      function drawMobiusLoopCanvas(ctx, mobius) {
+        if (!mobius) return;
+        const { x1, x2, nodeTopY, busY, a, b, ribbonW, innerW, label, labelY } = mobius;
+        const cx = (x1 + x2) / 2;
+        const cy = busY;
+
+        const trace = (tStart, tEnd, steps, close) => {
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const t = tStart + ((tEnd - tStart) * i) / steps;
+            const x = cx + a * Math.cos(t);
+            const y = cy + b * Math.sin(t) * Math.cos(t);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          if (close) ctx.closePath();
+        };
+
+        ctx.save();
+
+        // 1) Hai trục trực giao
+        ctx.strokeStyle = PALETTE.red;
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = 'miter';
+        ctx.beginPath();
+        ctx.moveTo(x1, nodeTopY);
+        ctx.lineTo(x1, cy);
+        ctx.lineTo(cx - a - 4.5, cy);
+        ctx.moveTo(x2, nodeTopY);
+        ctx.lineTo(x2, cy);
+        ctx.lineTo(cx + a + 4.5, cy);
+        ctx.stroke();
+
+        // Hai mũi tên
+        ctx.fillStyle = PALETTE.red;
+        [x1, x2].forEach(x => {
+          ctx.beginPath();
+          ctx.moveTo(x - 4.5, nodeTopY - 8);
+          ctx.lineTo(x + 4.5, nodeTopY - 8);
+          ctx.lineTo(x, nodeTopY);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // 2) Vòng lặp chính
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        trace(0, Math.PI * 2, 140, true);
+        ctx.strokeStyle = PALETTE.red;
+        ctx.lineWidth = ribbonW;
+        ctx.stroke();
+        ctx.strokeStyle = PALETTE.redBg;
+        ctx.lineWidth = innerW;
+        ctx.stroke();
+
+        // 3) Hiệu ứng đè trên/dưới tại điểm giao duy nhất t = 1.5π
+        ctx.lineCap = 'butt';
+        trace(1.5 * Math.PI - 0.34, 1.5 * Math.PI + 0.34, 24, false);
+        ctx.strokeStyle = PALETTE.paper;
+        ctx.lineWidth = ribbonW + 6;
+        ctx.stroke();
+
+        ctx.lineCap = 'round';
+        trace(1.5 * Math.PI - 0.48, 1.5 * Math.PI + 0.48, 32, false);
+        ctx.strokeStyle = PALETTE.red;
+        ctx.lineWidth = ribbonW;
+        ctx.stroke();
+        ctx.strokeStyle = PALETTE.redBg;
+        ctx.lineWidth = innerW;
+        ctx.stroke();
+
+        // 4) Hộp nhãn
+        const boxW = 288;
+        const boxH = 26;
+        ctx.fillStyle = PALETTE.redBg;
+        ctx.strokeStyle = PALETTE.red;
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(cx - boxW / 2, labelY - boxH / 2, boxW, boxH);
+        ctx.strokeRect(cx - boxW / 2, labelY - boxH / 2, boxW, boxH);
+
+        ctx.fillStyle = PALETTE.red;
+        ctx.font = '700 10px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx, labelY + 0.5);
+
+        ctx.restore();
+      }
+
+      // ================================================================
+      // DỰNG ZONES, WIRES & NODES TRÊN WEB
+      // ================================================================
+      const zonesLayer = document.getElementById('zonesLayer');
+      const wiresSvg = document.getElementById('wiresSvg');
+      const nodesLayer = document.getElementById('nodesLayer');
+
+      function buildZones() {
+        zonesLayer.innerHTML = '';
+        ZONES.forEach(z => {
+          const box = document.createElement('div');
+          box.className = `zone-box ${z.cls}`;
+          box.style.left = `${z.x}px`;
+          box.style.top = `${z.y}px`;
+          box.style.width = `${z.w}px`;
+          box.style.height = `${z.h}px`;
+
+          const tab = document.createElement('div');
+          tab.className = 'zone-tab';
+          tab.textContent = z.label;
+          box.appendChild(tab);
+
+          if (z.dividerY) {
+            const div = document.createElement('div');
+            div.className = 'zone-sub-divider';
+            div.style.top = `${z.dividerY}px`;
+            const lbl = document.createElement('span');
+            lbl.className = 'zone-sub-label';
+            lbl.textContent = z.dividerLabel;
+            div.appendChild(lbl);
+            box.appendChild(div);
+          }
+
+          zonesLayer.appendChild(box);
+        });
+
+        if (activeSheet.stamp) {
+          const stampData = activeSheet.stamp;
+          const stamp = document.createElement('div');
+          stamp.className = 'outsider-stamp';
+          stamp.style.left = `${stampData.x}px`;
+          stamp.style.top = `${stampData.y}px`;
+          stamp.style.width = `${stampData.w}px`;
+          stamp.style.height = `${stampData.h}px`;
+          const title = document.createElement('div');
+          title.className = 'stamp-code';
+          title.textContent = stampData.title;
+          const text = document.createElement('div');
+          text.className = 'stamp-text';
+          stampData.lines.forEach((line, index) => {
+            if (index) text.appendChild(document.createElement('br'));
+            if (index === stampData.lines.length - 1) {
+              const strong = document.createElement('strong');
+              strong.textContent = line;
+              text.appendChild(strong);
+            } else {
+              text.appendChild(document.createTextNode(line));
+            }
+          });
+          stamp.append(title, text);
+          zonesLayer.appendChild(stamp);
+        }
+      }
+
+      function createArrowheadSVG(NS, pPrev, pEnd, color) {
+        const dx = pEnd[0] - pPrev[0];
+        const dy = pEnd[1] - pPrev[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+        const px = -uy;
+        const py = ux;
+        const size = 8;
+        const halfW = 4.5;
+        const bx = pEnd[0] - ux * size;
+        const by = pEnd[1] - uy * size;
+        const poly = document.createElementNS(NS, 'polygon');
+        poly.setAttribute('points',
+          `${pEnd[0]},${pEnd[1]} ${bx + px * halfW},${by + py * halfW} ${bx - px * halfW},${by - py * halfW}`
+        );
+        poly.setAttribute('fill', color);
+        return poly;
+      }
+
+      function buildWires() {
+        const NS = 'http://www.w3.org/2000/svg';
+        wiresSvg.innerHTML = '';
+
+        const gWires = document.createElementNS(NS, 'g');
+        gWires.id = 'wiresGroup';
+        const gMobius = document.createElementNS(NS, 'g');
+        gMobius.id = 'mobiusGroup';
+        const gLabels = document.createElementNS(NS, 'g');
+        gLabels.id = 'labelsGroup';
+
+        WIRES.forEach(w => {
+          const itemG = document.createElementNS(NS, 'g');
+          itemG.dataset.group = w.group;
+          itemG.dataset.from = w.from;
+          itemG.dataset.to = w.to;
+          itemG.dataset.wireId = w.id;
+          itemG.style.transition = 'opacity 0.2s ease';
+
+          const d = w.pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
+          const path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', d);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', w.color);
+          path.setAttribute('stroke-width', w.width);
+          path.setAttribute('stroke-linejoin', 'miter');
+          if (w.dash) path.setAttribute('stroke-dasharray', w.dash);
+          itemG.appendChild(path);
+
+          if (w.arrowEnd && w.pts.length >= 2) {
+            itemG.appendChild(createArrowheadSVG(NS, w.pts[w.pts.length - 2], w.pts[w.pts.length - 1], w.color));
+          }
+          if (w.arrowStart && w.pts.length >= 2) {
+            itemG.appendChild(createArrowheadSVG(NS, w.pts[1], w.pts[0], w.color));
+          }
+
+          if (w.junction) {
+            const jRect = document.createElementNS(NS, 'rect');
+            jRect.setAttribute('x', w.junction.x - 10);
+            jRect.setAttribute('y', w.junction.y - 10);
+            jRect.setAttribute('width', 20);
+            jRect.setAttribute('height', 20);
+            jRect.setAttribute('fill', PALETTE.paperCard);
+            jRect.setAttribute('stroke', w.junction.color);
+            jRect.setAttribute('stroke-width', 1.6);
+            itemG.appendChild(jRect);
+
+            const jTxt = document.createElementNS(NS, 'text');
+            jTxt.setAttribute('x', w.junction.x);
+            jTxt.setAttribute('y', w.junction.y + 4.5);
+            jTxt.setAttribute('text-anchor', 'middle');
+            jTxt.setAttribute('fill', w.junction.color);
+            jTxt.setAttribute('font-family', 'IBM Plex Mono, monospace');
+            jTxt.setAttribute('font-size', 14);
+            jTxt.setAttribute('font-weight', 700);
+            jTxt.textContent = w.junction.sym;
+            itemG.appendChild(jTxt);
+          }
+
+          gWires.appendChild(itemG);
+
+          if (w.label || w.labelLines) {
+            const lG = document.createElementNS(NS, 'g');
+            lG.dataset.group = w.group;
+            lG.dataset.wireId = w.id;
+            lG.style.transition = 'opacity 0.2s ease';
+            const lines = w.labelLines || [w.label];
+            const longest = Math.max(...lines.map(s => s.length));
+            const boxW = Math.max(54, longest * 6.4 + 14);
+            const boxH = lines.length === 1 ? 19 : lines.length * 13 + 8;
+
+            const rect = document.createElementNS(NS, 'rect');
+            rect.setAttribute('x', w.lx - boxW / 2);
+            rect.setAttribute('y', w.ly - boxH / 2);
+            rect.setAttribute('width', boxW);
+            rect.setAttribute('height', boxH);
+            rect.setAttribute('fill', PALETTE.paperCard);
+            rect.setAttribute('stroke', w.color);
+            rect.setAttribute('stroke-width', 1.2);
+            lG.appendChild(rect);
+
+            lines.forEach((line, idx) => {
+              const t = document.createElementNS(NS, 'text');
+              t.setAttribute('x', w.lx);
+              const offsetY = (idx - (lines.length - 1) / 2) * 12.5 + 3.2;
+              t.setAttribute('y', w.ly + offsetY);
+              t.setAttribute('text-anchor', 'middle');
+              t.setAttribute('fill', w.color);
+              t.setAttribute('font-family', 'IBM Plex Mono, monospace');
+              t.setAttribute('font-size', 8.8);
+              t.setAttribute('font-weight', 700);
+              t.setAttribute('letter-spacing', '0.04em');
+              t.textContent = line;
+              lG.appendChild(t);
+            });
+
+            gLabels.appendChild(lG);
+          }
+        });
+
+        gMobius.dataset.group = 'threat';
+        gMobius.style.transition = 'opacity 0.2s ease';
+        drawMobiusLoopSVG(gMobius, activeSheet.mobius);
+
+        wiresSvg.appendChild(gWires);
+        wiresSvg.appendChild(gMobius);
+        wiresSvg.appendChild(gLabels);
+      }
+
+      function renderFigContent(container, node) {
+        container.innerHTML = '';
+        const src = getNodeImage(node.id);
+        if (src) {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = node.figCaption || node.title;
+          if (/^https?:\/\//i.test(src)) img.crossOrigin = 'anonymous';
+          img.onerror = () => {
+            container.replaceChildren();
+            const code = document.createElement('span');
+            code.className = 'fig-code';
+            code.textContent = node.figCode || 'FIG.';
+            const caption = document.createElement('span');
+            caption.className = 'fig-caption';
+            caption.textContent = 'Không tải được ảnh';
+            container.append(code, caption);
+          };
+          container.appendChild(img);
+        } else {
+          const c = document.createElement('span');
+          c.className = 'fig-code';
+          c.textContent = node.figCode || 'FIG. PLACEHOLDER';
+          const cap = document.createElement('span');
+          cap.className = 'fig-caption';
+          cap.textContent = node.figCaption || 'Chưa gắn ảnh minh họa';
+          container.appendChild(c);
+          container.appendChild(cap);
+        }
+      }
+
+      function buildNodes() {
+        nodesLayer.innerHTML = '';
+        NODES.forEach(n => {
+          const fm = FACTION_META[n.faction];
+          const el = document.createElement('div');
+          el.className = `lore-node${n.compact ? ' compact' : ''}${n.id === selectedId ? ' selected' : ''}`;
+          el.dataset.id = n.id;
+          el.dataset.faction = n.faction;
+          el.dataset.group = fm.group;
+          el.style.left = `${n.x}px`;
+          el.style.top = `${n.y}px`;
+          el.style.width = `${n.w}px`;
+          el.style.height = `${n.h}px`;
+
+          const head = document.createElement('div');
+          head.className = 'node-head';
+          const code = document.createElement('span');
+          code.textContent = n.code;
+          const faction = document.createElement('span');
+          faction.textContent = fm.label;
+          head.append(code, faction);
+          el.appendChild(head);
+
+          const body = document.createElement('div');
+          body.className = 'node-body';
+
+          const title = document.createElement('div');
+          title.className = 'node-title';
+          title.textContent = n.title;
+          body.appendChild(title);
+
+          const role = document.createElement('div');
+          role.className = 'node-role';
+          role.textContent = n.role;
+          body.appendChild(role);
+
+          if (!n.compact) {
+            const desc = document.createElement('div');
+            desc.className = 'node-desc';
+            desc.textContent = n.short;
+            body.appendChild(desc);
+          }
+
+          if (n.figCode || getNodeImage(n.id)) {
+            const fig = document.createElement('div');
+            fig.className = 'node-fig';
+            fig.id = `fig-${n.id}`;
+            renderFigContent(fig, n);
+            body.appendChild(fig);
+          }
+
+          el.appendChild(body);
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectNode(n.id);
+          });
+
+          nodesLayer.appendChild(el);
+        });
+      }
+
+      // ================================================================
+      // INSPECTOR & FILTER
+      // ================================================================
+      const inspBadge = document.getElementById('inspBadge');
+      const inspCode = document.getElementById('inspCode');
+      const inspTitle = document.getElementById('inspTitle');
+      const inspRole = document.getElementById('inspRole');
+      const inspDesc = document.getElementById('inspDesc');
+      const inspTraits = document.getElementById('inspTraits');
+      const inspConns = document.getElementById('inspConns');
+      const inspFigTitle = document.getElementById('inspFigTitle');
+      const inspFigPreview = document.getElementById('inspFigPreview');
+      const imgUrlInput = document.getElementById('imgUrlInput');
+      const inspLinks = document.getElementById('inspLinks');
+      const relatedLinks = document.getElementById('relatedLinks');
+
+      function selectNode(id) {
+        const n = NODE_MAP[id];
+        if (!n) return;
+        selectedId = id;
+        const fm = FACTION_META[n.faction];
+
+        document.querySelectorAll('.lore-node').forEach(el => {
+          el.classList.toggle('selected', el.dataset.id === id);
+        });
+
+        inspBadge.textContent = fm.label;
+        inspBadge.style.background = fm.color;
+        inspCode.textContent = `${n.code} // ${fm.label}`;
+        inspTitle.textContent = n.title;
+        inspRole.textContent = n.role;
+        inspDesc.textContent = n.desc;
+
+        inspTraits.innerHTML = '';
+        n.traits.forEach(tr => {
+          const li = document.createElement('li');
+          li.textContent = tr;
+          inspTraits.appendChild(li);
+        });
+
+        inspConns.innerHTML = '';
+        (CONNECTIONS[id] || []).forEach(targetId => {
+          const target = NODE_MAP[targetId];
+          if (!target) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'conn-chip';
+          btn.textContent = `→ ${target.title}`;
+          btn.addEventListener('click', () => selectNode(targetId));
+          inspConns.appendChild(btn);
+        });
+
+        inspLinks.replaceChildren();
+        const links = Array.isArray(n.links) ? n.links : [];
+        relatedLinks.hidden = links.length === 0;
+        links.forEach(link => {
+          if (!link || typeof link.label !== 'string') return;
+          if (typeof link.sheet === 'string' && typeof link.node === 'string') {
+            const sheet = SHEETS.find(item => item.id === link.sheet);
+            if (!sheet || (sheet.draft && !editMode) || !sheet.nodes.some(node => node.id === link.node)) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'conn-chip sheet-link';
+            btn.textContent = `⇥ ${link.label}`;
+            btn.addEventListener('click', () => setActiveSheet(link.sheet, link.node));
+            inspLinks.appendChild(btn);
+          } else if (typeof link.url === 'string' && /^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(link.url)) {
+            const anchor = document.createElement('a');
+            anchor.className = 'conn-chip external';
+            anchor.textContent = `↗ ${link.label}`;
+            anchor.href = link.url;
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+            inspLinks.appendChild(anchor);
+          }
+        });
+        relatedLinks.hidden = inspLinks.childElementCount === 0;
+
+        inspFigTitle.textContent = n.figCode
+          ? `Tư liệu minh họa (${n.figCode} // ${n.figCaption})`
+          : `Tư liệu minh họa (${n.title})`;
+        const image = getNodeImage(id);
+        imgUrlInput.value = image && !image.startsWith('data:') ? image : '';
+        renderFigContent(inspFigPreview, n);
+        renderEditForm();
+        focusWires(id);
+        updateUrl(id);
+      }
+
+      function focusWires(id) {
+        const focus = activeFilter === 'all';
+        wiresSvg.querySelectorAll('#wiresGroup [data-from]').forEach(group => {
+          const related = group.dataset.from === id || group.dataset.to === id;
+          const matchesFilter = activeFilter === 'all' || group.dataset.group === activeFilter;
+          group.style.opacity = !matchesFilter ? '0.16' : !focus || related ? '1' : '0.25';
+        });
+        wiresSvg.querySelectorAll('#labelsGroup [data-wire-id]').forEach(label => {
+          const wire = WIRES.find(item => item.id === label.dataset.wireId);
+          const related = wire && (wire.from === id || wire.to === id);
+          const matchesFilter = activeFilter === 'all' || label.dataset.group === activeFilter;
+          label.style.opacity = !matchesFilter ? '0.16' : !focus || related ? '1' : '0.25';
+        });
+        const mobiusGroup = document.getElementById('mobiusGroup');
+        if (mobiusGroup) {
+          const related = id === 'ROVER' || id === 'AMETHYST';
+          const matchesFilter = activeFilter === 'all' || mobiusGroup.dataset.group === activeFilter;
+          mobiusGroup.style.opacity = !matchesFilter ? '0.16' : !focus || related ? '1' : '0.25';
+        }
+      }
+
+      function applyFilter(filter, restoreFocus = true) {
+        activeFilter = filter;
+        document.querySelectorAll('.filter-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === filter);
+        });
+
+        document.querySelectorAll('.lore-node').forEach(el => {
+          const match = filter === 'all' || el.dataset.group === filter;
+          el.classList.toggle('dimmed', !match);
+        });
+
+        wiresSvg.querySelectorAll('[data-group]').forEach(g => {
+          const match = filter === 'all' || g.dataset.group === filter;
+          g.style.opacity = match ? '1' : '0.16';
+        });
+        if (restoreFocus && filter === 'all' && selectedId) focusWires(selectedId);
+      }
+
+      function updateUrl(nodeId) {
+        try {
+          const params = new URLSearchParams();
+          params.set('sheet', activeSheet.id);
+          if (nodeId) params.set('node', nodeId);
+          if (editMode) params.set('edit', '1');
+          history.replaceState(null, '', `${location.pathname}?${params.toString()}${location.hash}`);
+        } catch (err) {
+          // history.replaceState can be unavailable for directly opened file:// pages.
+        }
+      }
+
+      function renderSheetTabs() {
+        const tabs = document.getElementById('sheetTabs');
+        tabs.replaceChildren();
+        SHEETS.filter(sheet => !sheet.draft || editMode).forEach(sheet => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `sheet-tab${sheet.id === activeSheet.id ? ' active' : ''}`;
+          button.textContent = `${sheet.tabLabel}${sheet.draft ? ' [NHÁP]' : ''}`;
+          button.setAttribute('aria-current', sheet.id === activeSheet.id ? 'page' : 'false');
+          button.addEventListener('click', () => setActiveSheet(sheet.id));
+          tabs.appendChild(button);
+        });
+      }
+
+      function setActiveSheet(sheetId, targetNodeId) {
+        const sheet = SHEETS.find(item => item.id === sheetId);
+        if (!sheet || (sheet.draft && !editMode)) return false;
+        activeSheet = sheet;
+        STAGE_W = sheet.stageW;
+        STAGE_H = sheet.stageH;
+        ZONES = sheet.zones;
+        NODES = sheet.nodes;
+        WIRES = sheet.wires;
+        CONNECTIONS = sheet.connections;
+        MOBIUS = sheet.mobius;
+        NODE_MAP = Object.fromEntries(NODES.map(node => [node.id, node]));
+        document.getElementById('stage').style.width = `${STAGE_W}px`;
+        document.getElementById('stage').style.height = `${STAGE_H}px`;
+        document.getElementById('zonesLayer').style.width = `${STAGE_W}px`;
+        document.getElementById('zonesLayer').style.height = `${STAGE_H}px`;
+        document.getElementById('nodesLayer').style.width = `${STAGE_W}px`;
+        document.getElementById('nodesLayer').style.height = `${STAGE_H}px`;
+        const svg = document.getElementById('wiresSvg');
+        svg.setAttribute('viewBox', `0 0 ${STAGE_W} ${STAGE_H}`);
+        svg.setAttribute('width', STAGE_W);
+        svg.setAttribute('height', STAGE_H);
+        svg.style.width = `${STAGE_W}px`;
+        svg.style.height = `${STAGE_H}px`;
+
+        document.getElementById('docCode').textContent = sheet.docCode;
+        document.getElementById('reportTitle').textContent = sheet.title;
+        document.getElementById('reportSub').textContent = sheet.subtitle;
+        document.getElementById('metaCanvas').textContent = `${STAGE_W} × ${STAGE_H} PX`;
+        document.getElementById('metaNodes').textContent = `${NODES.length} RECORDS`;
+        document.getElementById('allCount').textContent = `Tất cả (${NODES.length})`;
+        selectedId = targetNodeId && NODE_MAP[targetNodeId]
+          ? targetNodeId
+          : NODE_MAP[sheet.defaultSelected] ? sheet.defaultSelected : (NODES[0] && NODES[0].id);
+
+        renderSheetTabs();
+        buildZones();
+        buildWires();
+        buildNodes();
+        applyFilter('all');
+        fitStage();
+        selectNode(selectedId);
+        updateUrl(selectedId);
+        return true;
+      }
+
+      function addEditField(container, labelText, name, value, type, wide) {
+        const label = document.createElement('label');
+        label.className = `edit-field${wide ? ' wide' : ''}`;
+        label.appendChild(document.createTextNode(labelText));
+        let control;
+        if (type === 'select') {
+          control = document.createElement('select');
+          Object.entries(FACTION_META).forEach(([key, meta]) => {
+            const option = document.createElement('option');
+            option.value = key;
+            option.textContent = meta.label;
+            control.appendChild(option);
+          });
+        } else {
+          control = document.createElement(type === 'textarea' ? 'textarea' : 'input');
+          if (type === 'input') control.type = 'text';
+        }
+        control.name = name;
+        control.value = value || '';
+        label.appendChild(control);
+        container.appendChild(label);
+      }
+
+      function formatLinksForEdit(links) {
+        return (Array.isArray(links) ? links : []).map(link => {
+          const target = link.sheet && link.node ? `sheet:${link.sheet}#${link.node}` : link.url;
+          return `${link.label} | ${target}`;
+        }).join('\n');
+      }
+
+      function renderEditForm() {
+        const form = document.getElementById('editForm');
+        form.classList.toggle('open', editMode && editFormOpen);
+        const editButton = document.getElementById('btnEditNode');
+        editButton.textContent = editFormOpen ? 'ĐÓNG FORM' : 'SỬA NODE';
+        editButton.disabled = Boolean(staleNodeDraft);
+        if (!editMode) return;
+        const node = NODE_MAP[selectedId];
+        if (!node) return;
+        document.getElementById('editReadonly').textContent =
+          `ID: ${node.id} · x: ${node.x} · y: ${node.y} · w: ${node.w} · h: ${node.h} · compact: ${Boolean(node.compact)}`;
+        const fields = document.getElementById('editFields');
+        fields.replaceChildren();
+        addEditField(fields, 'CODE', 'code', node.code, 'input');
+        addEditField(fields, 'FACTION', 'faction', node.faction, 'select');
+        addEditField(fields, 'TITLE', 'title', node.title, 'input');
+        addEditField(fields, 'ROLE', 'role', node.role, 'input');
+        addEditField(fields, 'SHORT', 'short', node.short, 'textarea', true);
+        addEditField(fields, 'DESC', 'desc', node.desc, 'textarea', true);
+        addEditField(fields, 'TRAITS · mỗi dòng một mục', 'traits', (node.traits || []).join('\n'), 'textarea', true);
+        addEditField(fields, 'FIG CODE', 'figCode', node.figCode, 'input');
+        addEditField(fields, 'FIG CAPTION', 'figCaption', node.figCaption, 'input');
+        addEditField(fields, 'LINKS · Nhãn | URL hoặc Nhãn | sheet:<id>#<node>', 'links', formatLinksForEdit(node.links), 'textarea', true);
+      }
+
+      function parseEditLinks(value) {
+        return value.split(/\r?\n/).map(line => {
+          const parts = line.split('|');
+          if (parts.length !== 2) return null;
+          const label = parts[0].trim();
+          const target = parts[1].trim();
+          if (!label || !target) return null;
+          const sheetLink = target.match(/^sheet:([^#]+)#(.+)$/);
+          if (sheetLink) {
+            const sheet = SHEETS.find(item => item.id === sheetLink[1]);
+            if (!sheet || !sheet.nodes.some(node => node.id === sheetLink[2])) return null;
+            return { label, sheet: sheetLink[1], node: sheetLink[2] };
+          }
+          if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(target)) return { label, url: target };
+          return null;
+        }).filter(Boolean);
+      }
+
+      function toggleEditMode(enabled) {
+        editMode = enabled;
+        document.body.classList.toggle('edit-mode', editMode);
+        if (!editMode) {
+          editFormOpen = false;
+          document.getElementById('editBanner').replaceChildren();
+          if (activeSheet.draft) setActiveSheet('origin');
+        }
+        renderSheetTabs();
+        renderEditForm();
+        updateUrl(selectedId);
+        if (editMode && staleNodeDraft) showStaleDraftBanner();
+      }
+
+      function showStaleDraftBanner() {
+        const banner = document.getElementById('editBanner');
+        banner.replaceChildren();
+        const message = document.createElement('span');
+        message.textContent = 'Bản nháp cục bộ có phiên bản cũ. ';
+        const keep = document.createElement('button');
+        keep.type = 'button';
+        keep.className = 'ctrl-btn';
+        keep.textContent = 'GIỮ BẢN NHÁP CŨ';
+        keep.addEventListener('click', () => {
+          applyNodeOverrides(staleNodeDraft.overrides);
+          staleNodeDraft = null;
+          saveNodeDraft();
+          banner.replaceChildren();
+          setActiveSheet(activeSheet.id, selectedId);
+        });
+        const useOriginal = document.createElement('button');
+        useOriginal.type = 'button';
+        useOriginal.className = 'ctrl-btn';
+        useOriginal.textContent = 'DÙNG BẢN GỐC MỚI';
+        useOriginal.addEventListener('click', () => {
+          SHEETS.forEach(sheet => {
+            const original = DEFAULT_SHEETS.find(item => item.id === sheet.id);
+            if (original) sheet.nodes = cloneData(original.nodes);
+          });
+          try {
+            localStorage.removeItem(NODES_STORAGE_KEY);
+          } catch (err) {
+            banner.textContent = `Không thể xóa bản nháp cũ: ${err.message || err}`;
+            return;
+          }
+          staleNodeDraft = null;
+          banner.replaceChildren();
+          setActiveSheet(activeSheet.id);
+        });
+        banner.append(message, keep, useOriginal);
+      }
+
+      document.getElementById('btnEditNode').addEventListener('click', () => {
+        editFormOpen = !editFormOpen;
+        renderEditForm();
+      });
+      document.getElementById('btnCancelEdit').addEventListener('click', () => {
+        editFormOpen = false;
+        renderEditForm();
+      });
+      document.getElementById('editForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const node = NODE_MAP[selectedId];
+        if (!node) return;
+        const value = name => document.getElementById('editForm').elements.namedItem(name).value;
+        node.code = value('code').trim();
+        node.faction = value('faction');
+        node.title = value('title').trim();
+        node.role = value('role').trim();
+        node.short = value('short').trim();
+        node.desc = value('desc').trim();
+        node.traits = value('traits').split(/\r?\n/).map(item => item.trim()).filter(Boolean);
+        node.figCode = value('figCode').trim();
+        node.figCaption = value('figCaption').trim();
+        node.links = parseEditLinks(value('links'));
+        saveNodeDraft();
+        buildNodes();
+        applyFilter(activeFilter);
+        selectNode(selectedId);
+      });
+
+      document.getElementById('btnCopyData').addEventListener('click', async () => {
+        const data = JSON.stringify({
+          sheetId: activeSheet.id,
+          nodes: NODES,
+          nodeImages: Object.fromEntries(NODES.map(node => [node.id, getNodeImage(node.id)]).filter(([, src]) => src))
+        }, null, 2);
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard không khả dụng.');
+          await navigator.clipboard.writeText(data);
+          document.getElementById('editBanner').textContent = 'Đã sao chép dữ liệu sheet hiện tại.';
+        } catch (err) {
+          document.getElementById('copyFallbackText').value = data;
+          document.getElementById('copyFallback').classList.add('open');
+          document.getElementById('copyFallbackText').focus();
+          document.getElementById('copyFallbackText').select();
+        }
+      });
+      document.getElementById('btnCloseCopyFallback').addEventListener('click', () => {
+        document.getElementById('copyFallback').classList.remove('open');
+      });
+
+      function downloadJson(filename, content) {
+        const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        downloadJson('wuthering-waves-lore-backup.json', JSON.stringify({
+          version: DATA_VERSION,
+          updatedAt: new Date().toISOString(),
+          overrides: collectOverrides(),
+          images: nodeImages
+        }, null, 2));
+      });
+
+      document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('importJsonFile').click());
+      document.getElementById('importJsonFile').addEventListener('change', event => {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onerror = () => { document.getElementById('editBanner').textContent = 'Không thể đọc file JSON đã chọn.'; };
+        reader.onload = () => {
+          try {
+            const backup = JSON.parse(String(reader.result || ''));
+            validateBackup(backup);
+            SHEETS.forEach(sheet => {
+              const original = DEFAULT_SHEETS.find(item => item.id === sheet.id);
+              if (original) sheet.nodes = cloneData(original.nodes);
+            });
+            applyNodeOverrides(backup.overrides);
+            Object.keys(nodeImages).forEach(key => delete nodeImages[key]);
+            Object.assign(nodeImages, backup.images);
+            staleNodeDraft = null;
+            if (!saveNodeDraft()) throw new Error('Không lưu được bản nháp sau khi nhập.');
+            if (!saveImages()) throw new Error('Không lưu được ảnh trong bản sao lưu.');
+            document.getElementById('editBanner').textContent = 'Đã nhập và áp dụng bản sao lưu.';
+            setActiveSheet(activeSheet.id, selectedId);
+          } catch (err) {
+            document.getElementById('editBanner').textContent = `Không thể nhập JSON: ${err.message || err}`;
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnResetSheet').addEventListener('click', () => {
+        if (!confirm(`Khôi phục nội dung gốc của sheet "${activeSheet.tabLabel}"?`)) return;
+        const original = DEFAULT_SHEETS.find(sheet => sheet.id === activeSheet.id);
+        if (staleNodeDraft) {
+          applyNodeOverrides(staleNodeDraft.overrides);
+          staleNodeDraft = null;
+        }
+        if (original) activeSheet.nodes = cloneData(original.nodes);
+        try {
+          if (localStorage.getItem(NODES_STORAGE_KEY)) {
+            localStorage.setItem(NODES_STORAGE_KEY, JSON.stringify({
+              version: DATA_VERSION,
+              updatedAt: new Date().toISOString(),
+              overrides: collectOverrides()
+            }));
+          }
+        } catch (err) {
+          document.getElementById('editBanner').textContent = `Không thể xóa bản nháp sheet: ${err.message || err}`;
+          return;
+        }
+        setActiveSheet(activeSheet.id);
+      });
+
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        if (!confirm('Khôi phục nội dung gốc cho TẤT CẢ sheet và xóa bản nháp?')) return;
+        SHEETS.forEach(sheet => {
+          const original = DEFAULT_SHEETS.find(item => item.id === sheet.id);
+          if (original) sheet.nodes = cloneData(original.nodes);
+        });
+        try {
+          localStorage.removeItem(NODES_STORAGE_KEY);
+        } catch (err) {
+          document.getElementById('editBanner').textContent = `Không thể xóa bản nháp: ${err.message || err}`;
+          return;
+        }
+        staleNodeDraft = null;
+        document.getElementById('editBanner').replaceChildren();
+        setActiveSheet(activeSheet.id);
+      });
+
+      document.addEventListener('keydown', event => {
+        const target = event.target;
+        if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
+        if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'e') {
+          event.preventDefault();
+          toggleEditMode(!editMode);
+        }
+      });
+
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+      });
+
+      // Gắn / gỡ ảnh
+      document.getElementById('btnApplyUrl').addEventListener('click', () => {
+        const url = imgUrlInput.value.trim();
+        if (!url) return;
+        setNodeImage(selectedId, url);
+        saveImages();
+        buildNodes();
+        applyFilter(activeFilter);
+        selectNode(selectedId);
+      });
+
+      document.getElementById('imgFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          setNodeImage(selectedId, String(reader.result || ''));
+          saveImages();
+          buildNodes();
+          applyFilter(activeFilter);
+          selectNode(selectedId);
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnClearImg').addEventListener('click', () => {
+        delete nodeImages[`${activeSheet.id}:${selectedId}`];
+        delete nodeImages[selectedId];
+        saveImages();
+        buildNodes();
+        applyFilter(activeFilter);
+        selectNode(selectedId);
+      });
+
+      // ================================================================
+      // PAN & ZOOM (CÓ KIỂM TRA NULL AN TOÀN)
+      // ================================================================
+      const viewport = document.getElementById('viewport');
+      const stage = document.getElementById('stage');
+      const zoomReadout = document.getElementById('zoomReadout');
+      const btnZoomIn = document.getElementById('btnZoomIn');
+      const btnZoomOut = document.getElementById('btnZoomOut');
+      const btnFit = document.getElementById('btnFit');
+
+      let scale = 1;
+      let panX = 0;
+      let panY = 0;
+      const pointers = new Map();
+      let pinchDistance = 0;
+      let lastViewportWidth = viewport.clientWidth;
+      let lastViewportHeight = viewport.clientHeight;
+
+      function applyTransform() {
+        stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+        if (zoomReadout) zoomReadout.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      function fitStage() {
+        const vw = viewport.clientWidth;
+        const vh = viewport.clientHeight;
+        const fitScale = Math.min((vw - 24) / STAGE_W, (vh - 24) / STAGE_H, 1.05);
+        scale = Math.max(0.2, fitScale);
+        panX = (vw - STAGE_W * scale) / 2;
+        panY = (vh - STAGE_H * scale) / 2;
+        applyTransform();
+      }
+
+      function zoomAt(factor, cx, cy) {
+        const next = Math.min(2.2, Math.max(0.2, scale * factor));
+        const ratio = next / scale;
+        panX = cx - (cx - panX) * ratio;
+        panY = cy - (cy - panY) * ratio;
+        scale = next;
+        applyTransform();
+      }
+
+      if (btnZoomIn) {
+        btnZoomIn.addEventListener('click', () => zoomAt(1.16, viewport.clientWidth / 2, viewport.clientHeight / 2));
+      }
+      if (btnZoomOut) {
+        btnZoomOut.addEventListener('click', () => zoomAt(1 / 1.16, viewport.clientWidth / 2, viewport.clientHeight / 2));
+      }
+      if (btnFit) {
+        btnFit.addEventListener('click', fitStage);
+      }
+
+      function distanceBetweenPointers() {
+        const points = Array.from(pointers.values());
+        return points.length < 2 ? 0 : Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      }
+
+      viewport.addEventListener('pointerdown', e => {
+        if (e.target.closest && e.target.closest('.lore-node')) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, panX, panY, dragged: false });
+        if (pointers.size === 2) pinchDistance = distanceBetweenPointers();
+        if (viewport.setPointerCapture) viewport.setPointerCapture(e.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', e => {
+        const point = pointers.get(e.pointerId);
+        if (!point) return;
+        point.x = e.clientX;
+        point.y = e.clientY;
+        if (pointers.size >= 2) {
+          const nextDistance = distanceBetweenPointers();
+          if (pinchDistance > 0 && nextDistance > 0) {
+            const rect = viewport.getBoundingClientRect();
+            const points = Array.from(pointers.values());
+            const centerX = (points[0].x + points[1].x) / 2 - rect.left;
+            const centerY = (points[0].y + points[1].y) / 2 - rect.top;
+            zoomAt(nextDistance / pinchDistance, centerX, centerY);
+          }
+          pinchDistance = nextDistance;
+          return;
+        }
+        if (Math.hypot(point.x - point.startX, point.y - point.startY) < 5) return;
+        point.dragged = true;
+        viewport.classList.add('panning');
+        panX = point.panX + point.x - point.startX;
+        panY = point.panY + point.y - point.startY;
+        applyTransform();
+      });
+
+      function finishPointer(e) {
+        const point = pointers.get(e.pointerId);
+        if (!point) return;
+        const wasSingleClick = pointers.size === 1 && !point.dragged;
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) pinchDistance = 0;
+        if (pointers.size === 1) {
+          const remaining = pointers.values().next().value;
+          remaining.startX = remaining.x;
+          remaining.startY = remaining.y;
+          remaining.panX = panX;
+          remaining.panY = panY;
+          remaining.dragged = true;
+        }
+        if (!pointers.size) viewport.classList.remove('panning');
+        if (wasSingleClick && e.type === 'pointerup') applyFilter(activeFilter, false);
+      }
+
+      viewport.addEventListener('pointerup', finishPointer);
+      viewport.addEventListener('pointercancel', finishPointer);
+
+      viewport.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        const rect = viewport.getBoundingClientRect();
+        zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - rect.left, e.clientY - rect.top);
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        const width = viewport.clientWidth;
+        const height = viewport.clientHeight;
+        if (width !== lastViewportWidth) {
+          lastViewportWidth = width;
+          lastViewportHeight = height;
+          fitStage();
+        } else if (height !== lastViewportHeight) {
+          lastViewportHeight = height;
+        }
+      });
+
+      // ================================================================
+      // XUẤT ẢNH PNG ĐỘ PHÂN GIẢI CAO (CANVAS 2D THUẦN)
+      // ================================================================
+      const exportModal = document.getElementById('exportModal');
+      const exportPreviewImg = document.getElementById('exportPreviewImg');
+      const exportLoading = document.getElementById('exportLoading');
+      const exportStatus = document.getElementById('exportStatus');
+      const optHeader = document.getElementById('optHeader');
+      const optLegend = document.getElementById('optLegend');
+      const optFooter = document.getElementById('optFooter');
+
+      let exportBlob = null;
+      let exportUrl = null;
+      let renderToken = 0;
+
+      function wrapCanvasText(ctx, text, maxW) {
+        const words = String(text).split(/\s+/);
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > maxW && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function loadImageSafe(url) {
+        return new Promise(resolve => {
+          if (!url) return resolve(null);
+          const img = new Image();
+          let done = false;
+          const finish = v => { if (!done) { done = true; resolve(v); } };
+          const timer = setTimeout(() => finish(null), 4000);
+          if (/^https?:\/\//i.test(url)) img.crossOrigin = 'anonymous';
+          img.onload = () => { clearTimeout(timer); finish(img); };
+          img.onerror = () => { clearTimeout(timer); finish(null); };
+          img.src = url;
+        });
+      }
+
+      function drawPaperGrid(ctx, W, H) {
+        ctx.fillStyle = PALETTE.paper;
+        ctx.fillRect(0, 0, W, H);
+        ctx.lineWidth = 1;
+
+        ctx.strokeStyle = 'rgba(27, 73, 120, 0.055)';
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 24) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = 0; y <= H; y += 24) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(27, 73, 120, 0.12)';
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 120) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = 0; y <= H; y += 120) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+      }
+
+      function drawArrowheadCanvas(ctx, pPrev, pEnd, color) {
+        const dx = pEnd[0] - pPrev[0];
+        const dy = pEnd[1] - pPrev[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+        const px = -uy;
+        const py = ux;
+        const bx = pEnd[0] - ux * 8;
+        const by = pEnd[1] - uy * 8;
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(pEnd[0], pEnd[1]);
+        ctx.lineTo(bx + px * 4.5, by + py * 4.5);
+        ctx.lineTo(bx - px * 4.5, by - py * 4.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      async function renderExportPng(allowExternalImgs = true) {
+        const token = ++renderToken;
+        exportPreviewImg.hidden = true;
+        exportLoading.hidden = false;
+        exportStatus.textContent = '';
+
+        await Promise.race([
+          document.fonts.ready,
+          new Promise(r => setTimeout(r, 2500))
+        ]);
+        if (token !== renderToken) return;
+
+        const loadedImgs = {};
+        if (allowExternalImgs) {
+          await Promise.all(
+            NODES.map(async node => {
+              const url = getNodeImage(node.id);
+              if (url) loadedImgs[node.id] = await loadImageSafe(url);
+            })
+          );
+        }
+        if (token !== renderToken) return;
+
+        const checkedScale = document.querySelector('input[name="exportScale"]:checked');
+        const exportScale = Number(checkedScale ? checkedScale.value : 2);
+        const showHeader = optHeader.checked;
+        const showLegend = optLegend.checked;
+        const showFooter = optFooter.checked;
+
+        const headerH = showHeader ? 92 : 0;
+        const legendH = showLegend ? 44 : 0;
+        const footerH = showFooter ? 46 : 0;
+        const totalW = STAGE_W;
+        const totalH = headerH + legendH + STAGE_H + footerH;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = totalW * exportScale;
+        canvas.height = totalH * exportScale;
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(exportScale, 0, 0, exportScale, 0, 0);
+
+        drawPaperGrid(ctx, totalW, totalH);
+
+        // Header
+        let oy = 0;
+        if (showHeader) {
+          ctx.fillStyle = PALETTE.paperCard;
+          ctx.fillRect(0, 0, totalW, headerH);
+          ctx.fillStyle = PALETTE.ink;
+          ctx.fillRect(0, 0, totalW, 6);
+          ctx.fillRect(0, headerH - 2, totalW, 2);
+
+          ctx.textBaseline = 'top';
+          ctx.textAlign = 'left';
+          ctx.font = '700 11px "IBM Plex Mono", monospace';
+          ctx.fillStyle = PALETTE.blue;
+          ctx.fillText(activeSheet.docCode, 28, 18);
+
+          ctx.fillStyle = PALETTE.redBg;
+          ctx.strokeStyle = PALETTE.red;
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(284, 15, 96, 18);
+          ctx.strokeRect(284, 15, 96, 18);
+          ctx.fillStyle = PALETTE.red;
+          ctx.textAlign = 'center';
+          ctx.fillText('THEORYCRAFT', 332, 19);
+
+          ctx.textAlign = 'left';
+          ctx.font = '700 26px "Be Vietnam Pro", sans-serif';
+          ctx.fillStyle = PALETTE.ink;
+          ctx.fillText(activeSheet.title, 28, 42);
+
+          ctx.textAlign = 'right';
+          ctx.font = '600 11px "IBM Plex Mono", monospace';
+          ctx.fillStyle = PALETTE.inkMuted;
+          ctx.fillText('COMPILER: I.V. [THO]', totalW - 28, 22);
+          ctx.fillText(`${NODES.length} RECORDS · FBC REPORT FORMAT`, totalW - 28, 42);
+          oy += headerH;
+        }
+
+        // Legend bar
+        if (showLegend) {
+          ctx.fillStyle = PALETTE.paperCard;
+          ctx.fillRect(0, oy, totalW, legendH);
+          ctx.fillStyle = PALETTE.ink;
+          ctx.fillRect(0, oy + legendH - 1.5, totalW, 1.5);
+
+          const items = [
+            { c: PALETTE.blue, t: 'KHỞI NGUYÊN / THỰC TẠI / TETHYS' },
+            { c: PALETTE.gold, t: 'SOMNOIRE / VĂN MINH / SENTINEL' },
+            { c: PALETTE.red, t: 'THRENODIAN / XUNG ĐỘT MÖBIUS' },
+            { c: PALETTE.outsider, t: 'OUTSIDE (AMETHYST / NEW FED)' }
+          ];
+          let lx = 28;
+          ctx.font = '600 11px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          items.forEach(it => {
+            ctx.fillStyle = it.c;
+            ctx.fillRect(lx, oy + legendH / 2 - 5, 10, 10);
+            ctx.fillStyle = PALETTE.ink;
+            ctx.fillText(it.t, lx + 17, oy + legendH / 2 + 0.5);
+            lx += ctx.measureText(it.t).width + 52;
+          });
+          oy += legendH;
+        }
+
+        // Bắt đầu vùng sơ đồ chính
+        ctx.save();
+        ctx.translate(0, oy);
+
+        // 1) Zones
+        activeSheet.zones.forEach(z => {
+          ctx.save();
+          ctx.fillStyle = z.dashed
+            ? 'rgba(50, 59, 104, 0.055)'
+            : z.color === PALETTE.blue ? 'rgba(231, 238, 245, 0.24)' : 'rgba(246, 239, 217, 0.22)';
+          ctx.fillRect(z.x, z.y, z.w, z.h);
+          ctx.strokeStyle = z.dashed ? PALETTE.outsider : z.color;
+          ctx.globalAlpha = z.dashed ? 1 : 0.52;
+          ctx.lineWidth = z.dashed ? 2 : 1.5;
+          if (z.dashed) ctx.setLineDash([7, 5]);
+          ctx.strokeRect(z.x, z.y, z.w, z.h);
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+
+          // Tab label
+          ctx.font = '700 9.5px "IBM Plex Mono", monospace';
+          const tw = ctx.measureText(z.label).width + 14;
+          ctx.fillStyle = z.dashed ? PALETTE.outsiderBg : PALETTE.paper;
+          ctx.fillRect(z.x + 10, z.y - 10, tw, 18);
+          ctx.strokeStyle = z.color;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(z.x + 10, z.y - 10, tw, 18);
+          ctx.fillStyle = z.color;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(z.label, z.x + 17, z.y - 1);
+
+          if (z.dividerY) {
+            const dy = z.y + z.dividerY;
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(180, 130, 18, 0.55)';
+            ctx.beginPath();
+            ctx.moveTo(z.x + 16, dy);
+            ctx.lineTo(z.x + z.w - 16, dy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.font = '600 8.5px "IBM Plex Mono", monospace';
+            const lw = ctx.measureText(z.dividerLabel).width + 10;
+            ctx.fillStyle = PALETTE.paper;
+            ctx.fillRect(z.x + 24, dy - 7, lw, 14);
+            ctx.fillStyle = PALETTE.inkMuted;
+            ctx.fillText(z.dividerLabel, z.x + 29, dy + 0.5);
+          }
+          ctx.restore();
+        });
+
+        if (activeSheet.stamp) {
+          const stamp = activeSheet.stamp;
+          const cx = stamp.x + stamp.w / 2;
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.fillStyle = 'rgba(233, 234, 244, 0.65)';
+          ctx.strokeStyle = PALETTE.outsider;
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(stamp.x, stamp.y, stamp.w, stamp.h);
+          ctx.strokeRect(stamp.x, stamp.y, stamp.w, stamp.h);
+          ctx.setLineDash([]);
+          ctx.fillStyle = PALETTE.outsider;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '700 10px "IBM Plex Mono", monospace';
+          ctx.fillText(stamp.title, cx, stamp.y + 40);
+          ctx.strokeStyle = 'rgba(50, 59, 104, 0.35)';
+          ctx.beginPath(); ctx.moveTo(stamp.x + 24, stamp.y + 53); ctx.lineTo(stamp.x + stamp.w - 24, stamp.y + 53); ctx.stroke();
+          stamp.lines.forEach((line, index) => {
+            ctx.fillStyle = index === stamp.lines.length - 1 ? PALETTE.outsider : '#2c3354';
+            ctx.font = `${index === stamp.lines.length - 1 ? '700' : '400'} 10.5px "IBM Plex Mono", monospace`;
+            ctx.fillText(line, cx, stamp.y + 74 + index * 17);
+          });
+          ctx.restore();
+        }
+
+        // 2) Wires
+        activeSheet.wires.forEach(w => {
+          ctx.save();
+          ctx.strokeStyle = w.color;
+          ctx.lineWidth = w.width;
+          ctx.lineJoin = 'miter';
+          if (w.dash) ctx.setLineDash(w.dash.split(' ').map(Number));
+          ctx.beginPath();
+          w.pts.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p[0], p[1]);
+            else ctx.lineTo(p[0], p[1]);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (w.arrowEnd && w.pts.length >= 2) drawArrowheadCanvas(ctx, w.pts[w.pts.length - 2], w.pts[w.pts.length - 1], w.color);
+          if (w.arrowStart && w.pts.length >= 2) drawArrowheadCanvas(ctx, w.pts[1], w.pts[0], w.color);
+
+          if (w.junction) {
+            ctx.fillStyle = PALETTE.paperCard;
+            ctx.strokeStyle = w.junction.color;
+            ctx.lineWidth = 1.6;
+            ctx.fillRect(w.junction.x - 10, w.junction.y - 10, 20, 20);
+            ctx.strokeRect(w.junction.x - 10, w.junction.y - 10, 20, 20);
+            ctx.fillStyle = w.junction.color;
+            ctx.font = '700 14px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(w.junction.sym, w.junction.x, w.junction.y + 0.5);
+          }
+          ctx.restore();
+        });
+
+        // 3) Vòng lặp Möbius (chuẩn 1 điểm xoắn duy nhất)
+        drawMobiusLoopCanvas(ctx, activeSheet.mobius);
+
+        // 4) Wire Labels
+        activeSheet.wires.forEach(w => {
+          if (!w.label && !w.labelLines) return;
+          const lines = w.labelLines || [w.label];
+          const longest = Math.max(...lines.map(s => s.length));
+          const boxW = Math.max(54, longest * 6.4 + 14);
+          const boxH = lines.length === 1 ? 19 : lines.length * 13 + 8;
+
+          ctx.fillStyle = PALETTE.paperCard;
+          ctx.strokeStyle = w.color;
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(w.lx - boxW / 2, w.ly - boxH / 2, boxW, boxH);
+          ctx.strokeRect(w.lx - boxW / 2, w.ly - boxH / 2, boxW, boxH);
+
+          ctx.fillStyle = w.color;
+          ctx.font = '700 8.8px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          lines.forEach((line, idx) => {
+            const offsetY = (idx - (lines.length - 1) / 2) * 12.5;
+            ctx.fillText(line, w.lx, w.ly + offsetY + 0.5);
+          });
+        });
+
+        // 5) Nodes
+        activeSheet.nodes.forEach(n => {
+          const fm = FACTION_META[n.faction];
+          ctx.save();
+          ctx.fillStyle = PALETTE.paperCard;
+          ctx.strokeStyle = PALETTE.ink;
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(n.x, n.y, n.w, n.h);
+          ctx.strokeRect(n.x, n.y, n.w, n.h);
+
+          // Head bar
+          ctx.fillStyle = fm.color;
+          ctx.fillRect(n.x, n.y, n.w, 22);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '600 9px "IBM Plex Mono", monospace';
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.fillText(n.code, n.x + 8, n.y + 11.5);
+          ctx.textAlign = 'right';
+          ctx.fillText(fm.label, n.x + n.w - 8, n.y + 11.5);
+
+          // Title
+          let cy = n.y + 30;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = PALETTE.ink;
+          ctx.font = `700 ${n.compact ? 10.2 : 11.5}px "IBM Plex Mono", monospace`;
+          const titleLines = wrapCanvasText(ctx, n.title, n.w - 18);
+          titleLines.forEach(line => {
+            ctx.fillText(line, n.x + 9, cy);
+            cy += n.compact ? 13 : 15;
+          });
+
+          // Role
+          ctx.fillStyle = fm.color;
+          ctx.font = '600 9px "IBM Plex Mono", monospace';
+          const roleLines = wrapCanvasText(ctx, n.role, n.w - 18);
+          roleLines.forEach(line => {
+            ctx.fillText(line, n.x + 9, cy + 1);
+            cy += 12;
+          });
+
+          // Short desc
+          if (!n.compact) {
+            cy += 3;
+            ctx.fillStyle = PALETTE.inkBody;
+            ctx.font = '400 9.7px "Be Vietnam Pro", sans-serif';
+            wrapCanvasText(ctx, n.short, n.w - 18).forEach(line => {
+              ctx.fillText(line, n.x + 9, cy);
+              cy += 13;
+            });
+          }
+
+          // FIG box
+          if (n.figCode || loadedImgs[n.id]) {
+            const fx = n.x + 9;
+            const fw = n.w - 18;
+            const fh = 82;
+            const fy = n.y + n.h - fh - 8;
+
+            ctx.fillStyle = fm.bg;
+            ctx.fillRect(fx, fy, fw, fh);
+            ctx.save();
+            ctx.setLineDash([4, 3]);
+            ctx.strokeStyle = fm.color;
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(fx, fy, fw, fh);
+            ctx.restore();
+
+            const img = loadedImgs[n.id];
+            if (img && img.naturalWidth > 0) {
+              const r = Math.min(fw / img.naturalWidth, fh / img.naturalHeight);
+              const iw = img.naturalWidth * r;
+              const ih = img.naturalHeight * r;
+              ctx.drawImage(img, fx + (fw - iw) / 2, fy + (fh - ih) / 2, iw, ih);
+            } else {
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = fm.color;
+              ctx.font = '700 9.5px "IBM Plex Mono", monospace';
+              ctx.fillText(n.figCode || 'FIG. PLACEHOLDER', fx + fw / 2, fy + fh / 2 - 7);
+              ctx.fillStyle = PALETTE.inkMuted;
+              ctx.font = '400 8.8px "Be Vietnam Pro", sans-serif';
+              ctx.fillText(n.figCaption || '', fx + fw / 2, fy + fh / 2 + 8);
+            }
+          }
+
+          ctx.restore();
+        });
+
+        ctx.restore();
+
+        // Footer
+        if (showFooter) {
+          const fy = headerH + legendH + STAGE_H;
+          ctx.fillStyle = PALETTE.paperCard;
+          ctx.fillRect(0, fy, totalW, footerH);
+          ctx.fillStyle = PALETTE.ink;
+          ctx.fillRect(0, fy, totalW, 2);
+
+          ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+          ctx.fillStyle = PALETTE.inkMuted;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.fillText('ARCHIVE: THE HIDEOUS ONE [THO] · FBC REPORT FORMAT', 28, fy + footerH / 2 + 1);
+          ctx.textAlign = 'right';
+          ctx.fillText('WUTHERING WAVES LORE FAMILY TREE · MÖBIUS TOPOLOGY VERIFIED', totalW - 28, fy + footerH / 2 + 1);
+        }
+
+        let blob = null;
+        try {
+          blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        } catch (err) {
+          if (allowExternalImgs) {
+            exportStatus.textContent = 'Ảnh ngoài chặn CORS — đang kết xuất lại không kèm ảnh ngoài...';
+            return renderExportPng(false);
+          }
+        }
+        if (token !== renderToken) return;
+
+        if (exportUrl) URL.revokeObjectURL(exportUrl);
+        exportBlob = blob;
+        exportUrl = blob ? URL.createObjectURL(blob) : null;
+        if (exportUrl) {
+          exportPreviewImg.src = exportUrl;
+          exportPreviewImg.hidden = false;
+          exportLoading.hidden = true;
+          exportStatus.textContent = `Sẵn sàng: ${canvas.width} × ${canvas.height} px`;
+        } else {
+          exportLoading.textContent = 'Không thể tạo ảnh PNG trên trình duyệt này.';
+        }
+      }
+
+      document.getElementById('btnOpenExport').addEventListener('click', () => {
+        exportModal.classList.add('open');
+        renderExportPng(true);
+      });
+
+      document.getElementById('btnCloseExport').addEventListener('click', () => {
+        exportModal.classList.remove('open');
+      });
+
+      exportModal.addEventListener('click', (e) => {
+        if (e.target === exportModal) exportModal.classList.remove('open');
+      });
+
+      document.querySelectorAll('input[name="exportScale"], #optHeader, #optLegend, #optFooter').forEach(el => {
+        el.addEventListener('change', () => {
+          if (exportModal.classList.contains('open')) renderExportPng(true);
+        });
+      });
+
+      document.getElementById('btnDownloadPng').addEventListener('click', () => {
+        if (!exportUrl) return;
+        const a = document.createElement('a');
+        a.href = exportUrl;
+        a.download = `wuthering-waves-lore-${activeSheet.id}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        exportStatus.textContent = 'Đã tải xuống file PNG.';
+      });
+
+      document.getElementById('btnCopyPng').addEventListener('click', async () => {
+        if (!exportBlob) return;
+        if (navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': exportBlob })]);
+            exportStatus.textContent = 'Đã sao chép ảnh vào clipboard.';
+            return;
+          } catch (err) {
+            // Fallback
+          }
+        }
+        exportStatus.textContent = 'Trình duyệt chặn copy trực tiếp — hãy bấm Tải xuống PNG.';
+      });
+
+      // Khởi tạo theo URL, đồng thời bỏ qua sheet nháp nếu Edit Mode chưa bật.
+      document.body.classList.toggle('edit-mode', editMode);
+      if (staleNodeDraft) showStaleDraftBanner();
+      const requestedSheet = SHEETS.find(sheet => sheet.id === initialSheetId && (!sheet.draft || editMode));
+      setActiveSheet(requestedSheet ? requestedSheet.id : 'origin', initialNodeId);
+    })();
+  </script>
+</body>
+</html>
